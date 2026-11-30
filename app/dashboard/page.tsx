@@ -103,6 +103,12 @@ export default async function DashboardPage() {
       entryByTransaction.set(entry.transaction_id, { amount_minor: Number(entry.amount_minor), currency: entry.currency });
     }
   }
+  for (const transaction of transactions) {
+    if (transaction.transaction_type === "transfer") {
+      const debit = entries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
+      if (debit) entryByTransaction.set(transaction.id, { amount_minor: Number(debit.amount_minor), currency: debit.currency });
+    }
+  }
   const recentTransactions = (transactions ?? []).slice(0, 5);
   const postedIds = new Set((transactions ?? []).filter(transaction => transaction.status === "posted").map(transaction => transaction.id));
   const monthStart = new Date();
