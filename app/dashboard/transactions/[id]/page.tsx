@@ -70,7 +70,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const total = Number(metadata?.amount_minor ?? Math.max(...entries.map((entry) => Math.abs(Number(entry.amount_minor)))));
   const incoming = entries.some(entry => Number(entry.amount_minor) > 0);
   const review = metadata?.review_required === true;
-  const statusLabel = metadata?.review_decision === "reject" || transaction.status === "failed" && metadata?.review_decision === "reject" ? t("Declined") : review || transaction.status === "pending" ? t("Pending") : t(transaction.status.replaceAll("_", " "));
+  const statusLabel = metadata?.review_decision === "reject" ? t("Declined") : metadata?.review_decision === "approve" ? t("Approved") : review || transaction.status === "pending" ? t("Pending") : t(transaction.status.replaceAll("_", " "));
 
   return <main className="workspace-shell receipt-shell">
     <header className="workspace-header no-print"><Link href="/dashboard/transactions" className="workspace-back"><ArrowLeft size={16}/> {t("Transactions")}</Link><span className="workspace-overline">{t("NEXORA BANK · TRANSACTION RECORD")}</span></header>
