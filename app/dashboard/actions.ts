@@ -96,12 +96,8 @@ export async function signOutOtherSessions() {
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
-  const {data:claims}=await supabase.auth.getClaims();
-  const sessionId=String(claims?.claims?.session_id||"");
-  if(sessionId){
-    await supabase.from("user_sessions").update({revoked_at:new Date().toISOString()})
-      .eq("user_id",user.id).neq("auth_session_id",sessionId).is("revoked_at",null);
-  }
+  const {error:recordError}=await supabase.rpc("revoke_other_user_sessions");
+  if(recordError) redirect("/dashboard/security?error=Unable%20to%20record%20session%20revocation.");
   const {error}=await supabase.auth.signOut({scope:"others"});
   if(error) redirect("/dashboard/security?error=Unable%20to%20revoke%20other%20sessions.");
   revalidatePath("/dashboard/security");
