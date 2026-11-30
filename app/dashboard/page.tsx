@@ -74,7 +74,7 @@ export default async function DashboardPage() {
   }
 
   const transactionIds = [...new Set(entries.map(entry => entry.transaction_id))];
-  const transactions: Array<{ id: string; reference: string; transaction_type: string; status: string; description: string | null; created_at: string; metadata: { review_required?: boolean } | null }> = [];
+  const transactions: Array<{ id: string; reference: string; transaction_type: string; status: string; description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; amount_minor?: number; currency?: string; admin_reason?: string | null } | null }> = [];
   let transactionsError: unknown = null;
   // Chunk IDs to keep PostgREST request URLs within practical limits.
   for (let offset = 0; offset < transactionIds.length; offset += 300) {
