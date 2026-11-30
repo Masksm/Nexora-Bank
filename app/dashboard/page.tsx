@@ -188,7 +188,7 @@ export default async function DashboardPage() {
                 const amount = entry?.amount_minor ?? (metadata?.amount_minor ? -Math.abs(Number(metadata.amount_minor)) : 0);
                 const incoming = amount > 0;
                 const review = metadata?.review_required === true || transaction.status === "pending";
-                const statusLabel = metadata?.review_decision === "reject" || transaction.status === "declined" ? "Declined" : review ? "Pending" : transaction.status;
+                const statusLabel = metadata?.review_decision === "reject" || transaction.status === "declined" ? "Declined" : metadata?.review_decision === "approve" ? "Approved" : review ? "Pending" : transaction.status;
                 return <Link href={`/dashboard/transactions/${transaction.id}`} className="dashboard-recent-row dashboard-recent-row-link" key={transaction.id}>
                   <span className={incoming ? "recent-transaction-icon incoming" : "recent-transaction-icon"}>{incoming ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span>
                   <div className="recent-transaction-description"><strong>{pt(transaction.description || transaction.transaction_type.replaceAll("_", " "))}</strong><span>{dateLabel(transaction.created_at, locale)} · Ref {transaction.reference}</span></div>
