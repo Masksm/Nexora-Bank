@@ -14,6 +14,7 @@ type HistoryTransaction = {
   description: string | null;
   created_at: string;
   review_required: boolean;
+  review_decision?: string | null;
   amount_minor: number;
   currency: string;
 };
@@ -159,7 +160,7 @@ export default function TransactionHistory({ transactions, locale }: { transacti
             return <Link href={`/dashboard/transactions/${transaction.id}`} className="transaction-row transaction-row-link" key={transaction.id}>
               <span className={incoming ? "transaction-icon incoming" : "transaction-icon"}>{incoming ? <ArrowDownLeft size={18}/> : <ArrowUpRight size={18}/>}</span>
               <div className="transaction-description"><strong>{transaction.description ? t(transaction.description) : t(transaction.transaction_type.replaceAll("_", " "))}</strong><span>{new Date(transaction.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })} · {transaction.reference}</span></div>
-              <div className="transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(transaction.amount_minor, transaction.currency, locale)}</strong><span className={"transaction-status " + (transaction.review_required ? "review" : transaction.status)}>{transaction.review_required ? t("Under review") : t(transaction.status)}</span></div>
+              <div className="transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(transaction.amount_minor, transaction.currency, locale)}</strong><span className={"transaction-status " + (transaction.review_required ? "review" : transaction.status)}>{transaction.review_decision === "reject" || transaction.status === "declined" ? t("Declined") : transaction.review_required || transaction.status === "pending" ? t("Pending") : t(transaction.status)}</span></div>
             </Link>;
           })}
         </div>}
