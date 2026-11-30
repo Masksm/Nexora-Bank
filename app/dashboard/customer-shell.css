@@ -88,7 +88,7 @@ html[data-theme="dark"] .nexora-menu-settings{color:#c3e1cb;background:#20372a}
 .nexora-balance-visibility>button{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;color:inherit;background:transparent;border:1px solid currentColor;border-radius:50%;opacity:.82;cursor:pointer}
 .nexora-balance-visibility>button:hover{opacity:1;background:#ffffff18}
 /* Movable support launcher */
-.nexora-floating-support{position:fixed;z-index:90;display:flex;align-items:center;gap:9px;touch-action:none}
+.nexora-floating-support{position:fixed;z-index:90;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:7px;touch-action:none}
 .nexora-floating-support-label{padding:9px 12px;color:#1b4b37;background:#e5f5eb;border:1px solid #c9e9d5;border-radius:999px;box-shadow:0 5px 20px #102b1b1a;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
 .nexora-floating-support>button{display:grid;place-items:center;width:54px;height:54px;color:#fff;background:linear-gradient(145deg,#2e9469,#17533d);border:2px solid #d8f4e2;border-radius:50%;box-shadow:0 9px 25px #123c2860;cursor:grab;touch-action:none}
 .nexora-floating-support>button.is-dragging{cursor:grabbing;transform:scale(1.05)}
@@ -133,3 +133,8 @@ html[data-theme="dark"] .support-message.mine{background:#244333;border-color:#4
 html[data-theme="dark"] .support-message p{color:#d9e9dd}
 html[data-theme="dark"] .support-live-reply textarea,html[data-theme="dark"] .support-new .transfer-form input,html[data-theme="dark"] .support-new .transfer-form select,html[data-theme="dark"] .support-new .transfer-form textarea{background:#101a14;color:#e4eee7;border-color:#304238}
 @media(max-width:760px){.support-layout{grid-template-columns:1fr}.support-layout .workspace-panel{padding:16px}.support-thread{padding:14px}.support-live-messages{min-height:180px;max-height:55vh}}
+
+.dashboard-recent-row-link{display:flex;color:inherit;text-decoration:none;cursor:pointer;transition:background .16s,transform .16s}
+.dashboard-recent-row-link:hover{background:#f2f8f3;transform:translateX(2px)}
+.dashboard-recent-row-link:focus-visible{outline:2px solid #3c9b6c;outline-offset:2px;border-radius:12px}
+html[data-theme="dark"] .dashboard-recent-row-link:hover{background:#1b3023}
