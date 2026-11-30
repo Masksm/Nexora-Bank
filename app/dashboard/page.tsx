@@ -5,7 +5,7 @@ import { pageText } from "@/lib/page-translations";
 import { isLanguagePreference, type SupportedLocale } from "@/lib/locale";
 import { redirect } from "next/navigation";
 import {
-  ArrowDownLeft, ArrowUpRight, Bell, Contact, CreditCard, FileText, Activity, CalendarClock,
+  ArrowDownLeft, ArrowUpRight, Bell, Headset, Contact, CreditCard, FileText, Activity, CalendarClock,
   HelpCircle, LayoutDashboard, LogOut, Plus, Settings, ShieldCheck, Wallet, PiggyBank, Globe,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -119,7 +119,7 @@ export default async function DashboardPage() {
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <div><span className="dashboard-eyebrow">{t("dashboard.eyebrow")}</span><h1>{t("nav.overview")}</h1></div>
-          <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span><Link href="/dashboard/notifications" className="notification-button" aria-label={Number(unreadCount ?? 0) ? `Notifications, ${unreadCount} unread` : "Notifications"}><Bell size={18}/>{Number(unreadCount ?? 0) > 0 && <i className="notification-dot"/>}</Link></div>
+          <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span><Link href="/dashboard/help" className="notification-button" aria-label="Customer support" title="Customer support"><Headset size={18}/></Link><Link href="/dashboard/notifications" className="notification-button" aria-label={Number(unreadCount ?? 0) ? `Notifications, ${unreadCount} unread` : "Notifications"}><Bell size={18}/>{Number(unreadCount ?? 0) > 0 && <i className="notification-dot"/>}</Link></div>
         </header>
 
         <div className="dashboard-welcome"><div><p>{t("dashboard.welcomeEyebrow")}</p><h2>{t("dashboard.greeting")}, {displayName.split(" ")[0]}.</h2><span>{t("dashboard.welcome")}</span></div><div className="welcome-date">{new Intl.DateTimeFormat(locale,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</div></div>
@@ -146,7 +146,7 @@ export default async function DashboardPage() {
           <article className="dashboard-panel account-panel">
             <div className="panel-heading"><div><span className="panel-kicker">{t("dashboard.accounts")}</span><h3>{t("dashboard.accountOverview")}</h3></div><Link href="/dashboard/accounts">{t("dashboard.viewAccounts")} <ArrowUpRight size={15}/></Link></div>
             {accountError ? <p className="dashboard-empty">{t("dashboard.loadingAccounts")}</p> :
-              primary ? <div className="account-row"><div className="account-symbol"><Wallet size={19}/></div><div className="account-details"><strong>{primary.nickname || primary.account_name}</strong><span>{primary.account_type} · {primary.account_number}</span></div><div className="account-balance"><strong><BalanceVisibility value={money(Number(primary.balance_minor), primary.currency, locale)} /></strong><span>{primary.status}</span></div></div> :
+              primary ? <div className="account-row"><div className="account-symbol"><Wallet size={19}/></div><div className="account-details"><strong>{primary.nickname || primary.account_name}</strong><span>{primary.account_type} · {primary.account_number}</span></div><div className="account-balance"><BalanceVisibility value={money(Number(primary.balance_minor), primary.currency, locale)} className="account-balance-value" /><span>{primary.status}</span></div></div> :
               <div className="dashboard-empty">{t("dashboard.noAccount")}</div>}
             {primary && <div className="account-card-foot"><span>{t("dashboard.accountNumber")}</span><strong>{primary.account_number}</strong></div>}
             {activeAccounts.length > 1 && <form action={setDashboardAccount} className="overview-account-picker">
