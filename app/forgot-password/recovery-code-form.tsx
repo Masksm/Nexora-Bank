@@ -7,7 +7,7 @@ import { verifyPasswordRecoveryCode } from "@/app/auth/actions";
 type Props = { expiresAt: number };
 
 export default function RecoveryCodeForm({ expiresAt }: Props) {
-  const [secondsLeft, setSecondsLeft] = useState(() =>
+  const [isSubmitting, setIsSubmitting] = useState(false);\n  const [secondsLeft, setSecondsLeft] = useState(() =>
     Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000))
   );
 
@@ -31,13 +31,13 @@ export default function RecoveryCodeForm({ expiresAt }: Props) {
   }
 
   return (
-    <form action={verifyPasswordRecoveryCode} className="auth-form">
+    <form action={verifyPasswordRecoveryCode} className="auth-form" onSubmit={() => setIsSubmitting(true)}>
       <label htmlFor="token">Recovery code</label>
       <input id="token" name="token" type="text" inputMode="numeric" pattern="[0-9]{4,12}" maxLength={12} autoComplete="one-time-code" placeholder="Enter code" required />
       <p className="auth-intro" aria-live="polite">
         Code expires in <strong>{minutes}:{seconds}</strong>. Only the newest code emailed to you can be used.
       </p>
-      <button className="auth-submit" type="submit">Verify code <span>↗</span></button>
+      <button className="auth-submit" type="submit" disabled={isSubmitting}>\n        {isSubmitting ? "Verifying code..." : "Verify code"} <span>↗</span>\n      </button>
     </form>
   );
 }
