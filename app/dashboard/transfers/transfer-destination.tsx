@@ -88,13 +88,13 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
   (selectedBeneficiary
    ? true
    : country==="US"
-    ? /^\\d{9}$/.test(routingNumber)&&/^\\d{4,17}$/.test(accountNumber)
+    ? /^\d{9}$/.test(routingNumber)&&/^\d{4,17}$/.test(accountNumber)
     : country==="GB"
-     ? /^\\d{6}$/.test(sortCode)&&/^\\d{8}$/.test(accountNumber)
+     ? /^\d{6}$/.test(sortCode)&&/^\d{8}$/.test(accountNumber)
      : country==="NG"
-      ? /^\\d{10}$/.test(accountNumber)
+      ? /^\d{10}$/.test(accountNumber)
       : usesIban
-       ? /^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/.test(iban.replace(/\\s/g,"").toUpperCase())
+       ? /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban.replace(/\s/g,"").toUpperCase())
        : Boolean(accountNumber.trim()||iban.trim())
   )
  );
