@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FloatingSupportButton } from "@/components/floating-support-button";
 import {
-  Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight,
+  Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight, Headset,
   CircleHelp, CreditCard, FileText, Globe2, Home, Menu, PiggyBank,
   Settings2, ShieldCheck, Users, Wallet, X,
 } from "lucide-react";
@@ -13,7 +14,7 @@ type NavItem = { label: string; href: string; icon: typeof Home };
 
 const primary: NavItem[] = [
   { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Activity", href: "/dashboard/transactions", icon: Activity },
+  { label: "Activity", href: "/dashboard/analytics", icon: Activity },
   { label: "Transfer", href: "/dashboard/transfers", icon: ArrowLeftRight },
   { label: "Cards", href: "/dashboard/cards", icon: CreditCard },
   { label: "Me", href: "/dashboard/settings", icon: Settings2 },
@@ -23,8 +24,9 @@ const more: NavItem[] = [
   { label: "Accounts", href: "/dashboard/accounts", icon: Wallet },
   { label: "Multi-currency", href: "/dashboard/currencies", icon: Globe2 },
   { label: "Beneficiaries", href: "/dashboard/beneficiaries", icon: Users },
+  { label: "Transactions", href: "/dashboard/transactions", icon: FileText },
   { label: "Statements", href: "/dashboard/statements", icon: FileText },
-  { label: "Spending analytics", href: "/dashboard/analytics", icon: Activity },
+
   { label: "Scheduled transfers", href: "/dashboard/scheduled-transfers", icon: CalendarClock },
   { label: "Savings goals", href: "/dashboard/savings", icon: PiggyBank },
   { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
@@ -89,9 +91,9 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
             <Link href="/dashboard/notifications" className="nexora-header-icon" aria-label="Notifications">
               <Bell size={19} />
             </Link>
-            <button className="nexora-header-icon nexora-menu-trigger" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
-              <Menu size={21} />
-            </button>
+            <Link href="/dashboard/help" className="nexora-header-icon" aria-label="Customer support" title="Customer support">
+              <Headset size={21} />
+            </Link>
           </div>
         </header>
 
@@ -113,6 +115,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
             <span>More</span>
           </button>
         </nav>
+        <FloatingSupportButton />
       </div>
 
       {menuOpen && (
