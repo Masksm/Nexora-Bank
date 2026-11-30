@@ -66,6 +66,12 @@ export default async function TransactionsPage() {
   const { data: externalRequests, error: externalRequestsError } = await supabase.from("external_transfer_requests")
     .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at")
     .eq("user_id", user.id).in("status", ["pending", "rejected"]);
+  for (const transaction of allTransactions) {
+    if (transaction.transaction_type === "transfer") {
+      const debit = allEntries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
+      if (debit) entryByTransaction.set(transaction.id, { amount_minor: Number(debit.amount_minor), currency: debit.currency });
+    }
+  }
   const failed = Boolean(entriesError || transactionsError || externalRequestsError);
   const history = allTransactions
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
