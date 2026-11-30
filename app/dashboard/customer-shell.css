@@ -64,3 +64,20 @@
  .workspace-shell{width:min(1100px,calc(100% - 64px));padding-top:32px}
 }
 @media(prefers-reduced-motion:reduce){.nexora-menu-sheet{animation:none}.nexora-nav-link{transition:none}}
+
+html[data-theme="dark"] .nexora-app{--nx-ink:#e7eee9;--nx-muted:#a1b1a7;--nx-green:#75bd91;--nx-green-2:#83c99e;--nx-mint:#203b30;--nx-surface:#17231d;--nx-canvas:#101713;color:#e7eee9;background:#101713}
+html[data-theme="dark"] .nexora-desktop-rail{background:#121d17;border-color:#304238}
+html[data-theme="dark"] .nexora-wordmark{color:#e4eee7}
+html[data-theme="dark"] .nexora-wordmark b{color:#8fa99a}
+html[data-theme="dark"] .nexora-rail-caption,html[data-theme="dark"] .nexora-rail-foot{color:#91a79a}
+html[data-theme="dark"] .nexora-nav-link{color:#b1c2b7}
+html[data-theme="dark"] .nexora-nav-link:hover{color:#d5f0dd;background:#20352a}
+html[data-theme="dark"] .nexora-nav-link.is-active{color:#bce6c8;background:#244333}
+html[data-theme="dark"] .nexora-mobile-header{background:#121d17ed;border-color:#304238}
+html[data-theme="dark"] .nexora-header-icon{color:#c4ddcc;background:#1c3024;border-color:#304b38}
+html[data-theme="dark"] .nexora-menu-sheet{background:#15221a;border-color:#304238}
+html[data-theme="dark"] .nexora-menu-heading h2{color:#e7eee9}
+html[data-theme="dark"] .nexora-menu-heading>button{color:#d3e4d8;background:#26392d}
+html[data-theme="dark"] .nexora-nav-link.is-compact{background:#1b2c21;border-color:#304238}
+html[data-theme="dark"] .nexora-nav-link.is-compact.is-active{background:#244333;border-color:#41664d}
+html[data-theme="dark"] .nexora-menu-settings{color:#c3e1cb;background:#20372a}
