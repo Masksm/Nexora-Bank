@@ -1,0 +1,134 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight,
+  CircleHelp, CreditCard, FileText, Globe2, Home, Menu, PiggyBank,
+  Settings2, ShieldCheck, Users, Wallet, X,
+} from "lucide-react";
+
+type NavItem = { label: string; href: string; icon: typeof Home };
+
+const primary: NavItem[] = [
+  { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Activity", href: "/dashboard/transactions", icon: Activity },
+  { label: "Transfer", href: "/dashboard/transfers", icon: ArrowLeftRight },
+  { label: "Cards", href: "/dashboard/cards", icon: CreditCard },
+  { label: "Me", href: "/dashboard/settings", icon: Settings2 },
+];
+
+const more: NavItem[] = [
+  { label: "Accounts", href: "/dashboard/accounts", icon: Wallet },
+  { label: "Multi-currency", href: "/dashboard/currencies", icon: Globe2 },
+  { label: "Beneficiaries", href: "/dashboard/beneficiaries", icon: Users },
+  { label: "Statements", href: "/dashboard/statements", icon: FileText },
+  { label: "Spending analytics", href: "/dashboard/analytics", icon: Activity },
+  { label: "Scheduled transfers", href: "/dashboard/scheduled-transfers", icon: CalendarClock },
+  { label: "Savings goals", href: "/dashboard/savings", icon: PiggyBank },
+  { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
+  { label: "Security", href: "/dashboard/security", icon: ShieldCheck },
+  { label: "Help centre", href: "/dashboard/help", icon: CircleHelp },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+}
+
+export function CustomerAppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navLink = (item: NavItem, compact = false) => {
+    const Icon = item.icon;
+    const active = isActive(pathname, item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => setMenuOpen(false)}
+        className={`nexora-nav-link${active ? " is-active" : ""}${compact ? " is-compact" : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        <Icon size={compact ? 20 : 18} strokeWidth={active ? 2.4 : 1.9} />
+        <span>{item.label}</span>
+        {compact && <ChevronRight size={15} className="nexora-nav-chevron" />}
+      </Link>
+    );
+  };
+
+  return (
+    <div className="nexora-app">
+      <aside className="nexora-desktop-rail">
+        <Link href="/dashboard" className="nexora-wordmark" aria-label="Nexora Bank home">
+          <span className="nexora-brand-mark">N</span>
+          <span>NEXORA <b>BANK</b></span>
+        </Link>
+        <div className="nexora-rail-caption">YOUR BANK</div>
+        <nav className="nexora-rail-links" aria-label="Customer navigation">
+          {primary.map((item) => navLink(item))}
+        </nav>
+        <div className="nexora-rail-caption nexora-rail-more-caption">MORE SERVICES</div>
+        <nav className="nexora-rail-links">
+          {more.map((item) => navLink(item))}
+        </nav>
+        <div className="nexora-rail-foot">
+          <span className="nexora-secure-dot" />
+          <span>Protected Nexora session</span>
+        </div>
+      </aside>
+
+      <div className="nexora-app-column">
+        <header className="nexora-mobile-header">
+          <Link href="/dashboard" className="nexora-wordmark" aria-label="Nexora Bank home">
+            <span className="nexora-brand-mark">N</span>
+            <span>NEXORA <b>BANK</b></span>
+          </Link>
+          <div className="nexora-mobile-actions">
+            <Link href="/dashboard/notifications" className="nexora-header-icon" aria-label="Notifications">
+              <Bell size={19} />
+            </Link>
+            <button className="nexora-header-icon nexora-menu-trigger" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
+              <Menu size={21} />
+            </button>
+          </div>
+        </header>
+
+        <div className="nexora-page-content">{children}</div>
+
+        <nav className="nexora-bottom-nav" aria-label="Main navigation">
+          {primary.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.href);
+            return (
+              <Link key={item.href} href={item.href} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
+                <span className="nexora-bottom-icon"><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button type="button" onClick={() => setMenuOpen(true)} aria-label="More navigation options" aria-expanded={menuOpen}>
+            <span className="nexora-bottom-icon"><Menu size={20} /></span>
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
+
+      {menuOpen && (
+        <div className="nexora-menu-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
+          <section className="nexora-menu-sheet" role="dialog" aria-modal="true" aria-labelledby="nexora-menu-title">
+            <div className="nexora-menu-heading">
+              <div><span>EXPLORE NEXORA</span><h2 id="nexora-menu-title">More services</h2></div>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
+            </div>
+            <div className="nexora-menu-grid">{more.map((item) => navLink(item, true))}</div>
+            <Link href="/dashboard/settings" onClick={() => setMenuOpen(false)} className="nexora-menu-settings">
+              <Settings2 size={17} /> Account preferences <ChevronRight size={15} />
+            </Link>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
