@@ -81,6 +81,23 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
  const bankOptions=useMemo(()=>bankDirectory.filter(bank=>bank.country===country),[country]);
  const chosen=countryRecipients.find(b=>b.id===beneficiaryId)??null;
  const usesIban=ibanCountries.has(country);
+ const selectedBeneficiary=recipientMode==="saved"?chosen:null;
+ const internationalReady=Boolean(
+  usdAccounts.some(a=>a.account_id===sourceId)&&
+  recipientName.trim()&&bankName.trim()&&Number.isFinite(Number(amount))&&Number(amount)>0&&
+  (selectedBeneficiary
+   ? true
+   : country==="US"
+    ? /^\\d{9}$/.test(routingNumber)&&/^\\d{4,17}$/.test(accountNumber)
+    : country==="GB"
+     ? /^\\d{6}$/.test(sortCode)&&/^\\d{8}$/.test(accountNumber)
+     : country==="NG"
+      ? /^\\d{10}$/.test(accountNumber)
+      : usesIban
+       ? /^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/.test(iban.replace(/\\s/g,"").toUpperCase())
+       : Boolean(accountNumber.trim()||iban.trim())
+  )
+ );
   function clearRecipient(){setBeneficiaryId("");setBankName("");setRecipientName("");setAccountNumber("");setRoutingNumber("");setSortCode("");setIban("");setBic("");setVerification("");setReviewed(false);}
  function changeCountry(value:string){setCountry(value);clearRecipient();setRecipientMode("manual");}
  function selectBeneficiary(id:string){
@@ -169,7 +186,7 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
      <button type="submit" disabled={!recipientName.trim()||!bankName.trim()}><PlusCircle size={15}/>{t("Save these details as a beneficiary (optional)")}</button>
     </form>
    </div>}
-   <div className="international-transfer-actions"><label>{t("Transfer amount")} (USD)<input type="number" min="0.01" step="0.01" value={amount} onChange={e=>{setAmount(e.target.value);setReviewed(false);}} placeholder="250.00"/></label><button type="button" onClick={reviewDetails}>{t("Review transfer details")} <ArrowUpRight size={15}/></button></div>
+   <div className="international-transfer-actions"><label>{t("Transfer amount")} (USD)<input type="number" min="0.01" step="0.01" value={amount} onChange={e=>{setAmount(e.target.value);setReviewed(false);}} placeholder="250.00"/></label><button type="button" className={internationalReady?"is-ready":"is-incomplete"} aria-label={t("Review transfer details")} onClick={reviewDetails}>{t("Review transfer details")} <ArrowUpRight size={15}/></button></div><div className={`transfer-readiness ${internationalReady?"is-ready":"is-incomplete"}`} aria-live="polite"><span className="transfer-readiness-dot"/>{internationalReady?t("Your transfer details are complete and ready for review."):t("Complete the required recipient and payment details to continue.")}</div>
    {verification&&!reviewed&&<p className="form-hint" role="status">{verification}</p>}
    {reviewed&&<div className="transfer-review-fullscreen" role="dialog" aria-modal="true" aria-labelledby="transfer-review-title"><div className="transfer-review-fullscreen-panel"><div className="transfer-review-fullscreen-header"><span className="workspace-kicker">{t("FINAL REVIEW")}</span><button type="button" onClick={()=>setReviewed(false)} aria-label={t("Close review")}>×</button></div><div className="international-recipient-card"><div className="international-recipient-card-head"><span><CheckCircle2 size={17}/><span id="transfer-review-title">{t("Review transfer")}</span></span></div><h3>{recipientName}</h3><p>{bankName} · {t(countries.find(([code])=>code===country)?.[1]??country)}</p><strong>{new Intl.NumberFormat(locale,{style:"currency",currency:"USD"}).format(Number(amount))}</strong><p>{t("Confirm the recipient and amount, then submit your transfer request for administrator review.")}</p>
     <form onSubmit={handleExternalTransferSubmit} className="external-transfer-submit-form">
