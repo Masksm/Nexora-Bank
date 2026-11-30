@@ -7,7 +7,8 @@ import { verifyPasswordRecoveryCode } from "@/app/auth/actions";
 type Props = { expiresAt: number };
 
 export default function RecoveryCodeForm({ expiresAt }: Props) {
-  const [isSubmitting, setIsSubmitting] = useState(false);\n  const [secondsLeft, setSecondsLeft] = useState(() =>
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(() =>
     Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000))
   );
 
@@ -37,7 +38,9 @@ export default function RecoveryCodeForm({ expiresAt }: Props) {
       <p className="auth-intro" aria-live="polite">
         Code expires in <strong>{minutes}:{seconds}</strong>. Only the newest code emailed to you can be used.
       </p>
-      <button className="auth-submit" type="submit" disabled={isSubmitting}>\n        {isSubmitting ? "Verifying code..." : "Verify code"} <span>↗</span>\n      </button>
+      <button className="auth-submit" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Verifying code..." : "Verify code"} <span>↗</span>
+      </button>
     </form>
   );
 }
