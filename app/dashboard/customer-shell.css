@@ -81,3 +81,55 @@ html[data-theme="dark"] .nexora-menu-heading>button{color:#d3e4d8;background:#26
 html[data-theme="dark"] .nexora-nav-link.is-compact{background:#1b2c21;border-color:#304238}
 html[data-theme="dark"] .nexora-nav-link.is-compact.is-active{background:#244333;border-color:#41664d}
 html[data-theme="dark"] .nexora-menu-settings{color:#c3e1cb;background:#20372a}
+
+/* Customer balance privacy control */
+.nexora-balance-visibility{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.nexora-balance-visibility>strong{font:inherit;letter-spacing:inherit}
+.nexora-balance-visibility>button{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;color:inherit;background:transparent;border:1px solid currentColor;border-radius:50%;opacity:.82;cursor:pointer}
+.nexora-balance-visibility>button:hover{opacity:1;background:#ffffff18}
+/* Movable support launcher */
+.nexora-floating-support{position:fixed;z-index:90;display:flex;align-items:center;gap:9px;touch-action:none}
+.nexora-floating-support-label{padding:9px 12px;color:#1b4b37;background:#e5f5eb;border:1px solid #c9e9d5;border-radius:999px;box-shadow:0 5px 20px #102b1b1a;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
+.nexora-floating-support>button{display:grid;place-items:center;width:54px;height:54px;color:#fff;background:linear-gradient(145deg,#2e9469,#17533d);border:2px solid #d8f4e2;border-radius:50%;box-shadow:0 9px 25px #123c2860;cursor:grab;touch-action:none}
+.nexora-floating-support>button.is-dragging{cursor:grabbing;transform:scale(1.05)}
+.nexora-floating-support>button:focus-visible{outline:3px solid #8dddb1;outline-offset:3px}
+@media(max-width:480px){.nexora-floating-support-label{font-size:10px;padding:8px 10px}.nexora-floating-support>button{width:49px;height:49px}}
+/* Refined support workspace */
+.support-layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.support-new,.support-tickets,.support-thread{border:1px solid var(--nx-border,#e4ece6);border-radius:20px;box-shadow:0 12px 35px #153d2510}
+.support-thread{margin-top:18px;padding:20px}
+.support-layout .workspace-panel{padding:20px}
+.support-layout .workspace-panel-heading h2,.support-thread .workspace-panel-heading h2{font-size:17px;letter-spacing:-.3px}
+.support-new .transfer-form{display:grid;gap:13px}
+.support-new .transfer-form label{display:grid;gap:7px;color:#63766a;font-size:11px;font-weight:700}
+.support-new .transfer-form input,.support-new .transfer-form select,.support-new .transfer-form textarea{width:100%;min-height:43px;padding:11px 12px;color:var(--nx-ink,#172b25);background:var(--nx-canvas,#f5f8f5);border:1px solid #e1eae3;border-radius:11px;font:inherit;font-size:12px}
+.support-new .transfer-form textarea{min-height:108px;resize:vertical}
+.support-new .transfer-form button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;color:#fff;background:#1e694c;border:0;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer}
+.support-ticket-list{display:grid;gap:8px;max-height:430px;overflow:auto}
+.support-ticket{display:grid;gap:6px;padding:13px;color:var(--nx-ink,#172b25);background:var(--nx-canvas,#f4f8f5);border:1px solid #e7eee8;border-radius:13px;text-decoration:none}
+.support-ticket.selected{background:#e8f5ec;border-color:#b8ddc5}
+.support-ticket strong{font-size:12px}.support-ticket span,.support-ticket small{color:#829187;font-size:10px}
+.support-live-chat{overflow:hidden;border:1px solid #e4ece6;border-radius:16px;background:var(--nx-surface,#fff)}
+.support-live-status{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-bottom:1px solid #eaf0eb;color:#8a9a90;font-size:10px}
+.support-live-status>span:first-child{display:flex;align-items:center;gap:6px}
+.support-live-status .is-online{color:#27885b}.support-live-status .is-offline{color:#a17b42}
+.support-live-messages{display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:480px;overflow:auto;padding:18px;background:linear-gradient(180deg,#f7faf7,#fff)}
+.support-message{max-width:min(82%,520px);align-self:flex-start;padding:11px 13px;background:#eef3ef;border:1px solid #e3ebe4;border-radius:5px 15px 15px 15px}
+.support-message.mine{align-self:flex-end;background:#e1f3e7;border-color:#d1ead9;border-radius:15px 5px 15px 15px}
+.support-message>span{display:block;margin-bottom:6px;color:#829187;font-size:9px}
+.support-message p{margin:0;color:#30483a;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.support-live-reply{display:flex;align-items:flex-end;gap:9px;padding:12px;border-top:1px solid #eaf0eb}
+.support-live-reply textarea{flex:1;min-width:0;min-height:43px;max-height:130px;padding:11px 12px;resize:vertical;border:1px solid #dfe9e1;border-radius:12px;background:#f7faf7;color:#263d30;font:inherit;font-size:12px}
+.support-live-reply button{display:grid;place-items:center;width:43px;height:43px;color:white;background:#1e694c;border:0;border-radius:12px;cursor:pointer}
+.support-live-reply button:disabled{opacity:.5;cursor:not-allowed}
+.support-chat-closed,.support-chat-error{padding:12px 15px;color:#8b6b3c;font-size:11px}
+html[data-theme="dark"] .support-ticket{background:#1a2b21;border-color:#304238;color:#e4eee7}
+html[data-theme="dark"] .support-ticket.selected{background:#244333;border-color:#41664d}
+html[data-theme="dark"] .support-live-chat{background:#15221a;border-color:#304238}
+html[data-theme="dark"] .support-live-status,html[data-theme="dark"] .support-live-reply{border-color:#304238}
+html[data-theme="dark"] .support-live-messages{background:#101a14}
+html[data-theme="dark"] .support-message{background:#1d3024;border-color:#304238}
+html[data-theme="dark"] .support-message.mine{background:#244333;border-color:#41664d}
+html[data-theme="dark"] .support-message p{color:#d9e9dd}
+html[data-theme="dark"] .support-live-reply textarea,html[data-theme="dark"] .support-new .transfer-form input,html[data-theme="dark"] .support-new .transfer-form select,html[data-theme="dark"] .support-new .transfer-form textarea{background:#101a14;color:#e4eee7;border-color:#304238}
+@media(max-width:760px){.support-layout{grid-template-columns:1fr}.support-layout .workspace-panel{padding:16px}.support-thread{padding:14px}.support-live-messages{min-height:180px;max-height:55vh}}
