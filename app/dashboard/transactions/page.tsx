@@ -42,7 +42,7 @@ export default async function TransactionsPage() {
   const transactionIds = [...new Set(allEntries.map((entry) => entry.transaction_id))];
   const allTransactions: Array<{
     id: string; reference: string; transaction_type: string; status: string;
-    description: string | null; created_at: string; metadata: { review_required?: boolean } | null;
+    description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string } | null;
   }> = [];
   let transactionsError: unknown = null;
   // Chunk .in() requests to avoid oversized PostgREST URLs for long histories.
