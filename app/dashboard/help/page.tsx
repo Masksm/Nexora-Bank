@@ -25,10 +25,10 @@ export default async function HelpPage({ searchParams }: Props) {
   if (!user) redirect("/login");
   const params = await searchParams;
   const [{ data: tickets }, { data: accounts }] = await Promise.all([
-    supabase.from("support_conversations").select("id,subject,category,status,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
+    supabase.from("support_conversations").select("id,subject,category,status,created_at,updated_at").eq("user_id",user.id).in("status",["open","waiting_customer","waiting_admin"]).order("updated_at",{ascending:false}),
     supabase.from("bank_accounts").select("account_number").eq("user_id",user.id),
   ]);
-  const selected = (tickets ?? []).find((ticket)=>ticket.id===params.ticket) ?? (params.ticket ? null : (tickets ?? [])[0]);
+  const selected = params.ticket ? (tickets ?? []).find((ticket)=>ticket.id===params.ticket) ?? null : null;
   const { data: messages } = selected ? await supabase.from("support_messages").select("id,sender_role,body,created_at").eq("conversation_id",selected.id).order("created_at") : {data:[]};
   const { data: paymentProcedures } = selected ? await supabase.from("support_payment_procedures").select("id,cryptocurrency,network,platform_name,wallet_address,expected_amount,amount_currency,payment_reference,purpose,status,customer_acknowledged_at,created_at,cancellation_reason,verification_status,transaction_hash,verification_confirmations,verification_result").eq("conversation_id",selected.id).order("created_at",{ascending:false}) : {data:[]};
   const procedureIds=(paymentProcedures??[]).map(procedure=>procedure.id);
@@ -53,15 +53,24 @@ export default async function HelpPage({ searchParams }: Props) {
         <div className="support-assistant"><ShieldCheck size={17}/><div><strong>{t("Guided support assistant")}</strong></div></div>
       </div>
       <div className="workspace-panel support-tickets">
-        <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("YOUR REQUESTS")}</span><h2>{t("Support conversations")}</h2></div><span className="workspace-count">{tickets?.length ?? 0}</span></div>
-        {(tickets ?? []).length===0 ? <div className="workspace-empty"><MessageCircle size={24}/><h2>{t("No requests yet")}</h2><p>{t("New support requests will appear here.")}</p></div> : <div className="support-ticket-list">{(tickets ?? []).map((ticket)=><Link key={ticket.id} href={`/dashboard/help?ticket=${ticket.id}`} className={selected?.id===ticket.id?"support-ticket selected":"support-ticket"}><strong>{ticket.subject}</strong><span>{ticket.category.replaceAll("_"," ")} · {ticket.status.replaceAll("_"," ")}</span><small>{new Date(ticket.updated_at).toLocaleString()}</small></Link>)}</div>}
+        <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("YOUR REQUESTS")}</span><h2>{t("Current active chats")}</h2></div><span className="workspace-count">{tickets?.length ?? 0}</span></div>
+        {(tickets ?? []).length===0 ? <div className="workspace-empty"><MessageCircle size={24}/><h2>{t("No requests yet")}</h2><p>{t("Your active support chats will appear here. Resolved and closed chats are retained for administrators and are no longer visible here.")}</p></div> : <div className="support-ticket-list">{(tickets ?? []).map((ticket)=><Link key={ticket.id} href={`/dashboard/help?ticket=${ticket.id}`} className={selected?.id===ticket.id?"support-ticket selected":"support-ticket"}><strong>{ticket.subject}</strong><span>{ticket.category.replaceAll("_"," ")} · {ticket.status.replaceAll("_"," ")}</span><small>Last activity · {new Date(ticket.updated_at).toLocaleString(locale)}</small><span className="support-ticket-open">Open conversation <MessageCircle size={13}/></span></Link>)}</div>}
       </div>
     </section>
-    {selected && <section className="workspace-panel support-thread">
-      <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("CONVERSATION")}</span><h2>{selected.subject}</h2></div><span className="workspace-count">{selected.status.replaceAll("_"," ")}</span></div>
-      <div className="support-payment-procedures">{(paymentProcedures ?? []).map((procedure)=><PaymentProcedureCard key={procedure.id} procedure={procedure} conversationId={selected.id} receipts={receiptsByProcedure.get(procedure.id)??[]} locale={locale}/>)}</div>
-      <SupportLiveChat conversationId={selected.id} initialMessages={messages??[]} viewerRole="customer" locale={locale} disabled={selected.status==="resolved"||selected.status==="closed"}/>
-    </section>}
+    {selected && <div className="support-chat-modal" role="dialog" aria-modal="true" aria-label={t("Active support conversation")}>
+      <Link href="/dashboard/help" className="support-chat-modal-backdrop" aria-label={t("Cancel chat")}/>
+      <div className="support-chat-modal-panel">
+        <header className="support-chat-modal-header">
+          <Link href="/dashboard/help" className="support-chat-cancel"><ArrowLeft size={18}/> {t("Cancel")}</Link>
+          <div><span className="workspace-kicker">{t("LIVE CUSTOMER SUPPORT")}</span><strong>{selected.subject}</strong></div>
+          <span className="support-chat-active-status">{t("Active")}</span>
+        </header>
+        <div className="support-chat-modal-body">
+          <div className="support-payment-procedures">{(paymentProcedures ?? []).map((procedure)=><PaymentProcedureCard key={procedure.id} procedure={procedure} conversationId={selected.id} receipts={receiptsByProcedure.get(procedure.id)??[]} locale={locale}/>)}</div>
+          <SupportLiveChat conversationId={selected.id} initialMessages={messages??[]} viewerRole="customer" locale={locale}/>
+        </div>
+      </div>
+    </div>}
     <p className="workspace-disclaimer">{t("Never share passwords, one-time codes, full card numbers or other sensitive credentials in support messages.")}</p>
   </main>;
 }
