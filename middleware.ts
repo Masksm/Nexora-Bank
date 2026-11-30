@@ -114,13 +114,11 @@ export async function middleware(request: NextRequest) {
   }
 
   if ((isCustomerArea || isAdminArea || isSuperAdminArea) && claims?.session_id && claims?.sub) {
-    const { data: sessionRecord } = await supabase
-      .from("user_sessions")
-      .select("revoked_at")
-      .eq("auth_session_id", String(claims.session_id))
-      .eq("user_id", String(claims.sub))
-      .maybeSingle();
-    if (sessionRecord?.revoked_at) {
+    const { data: sessionRevoked, error: sessionCheckError } = await supabase.rpc("current_session_is_revoked");
+    if (sessionCheckError) {
+      console.error("Nexora session revocation check failed:", sessionCheckError.code || "UNKNOWN");
+    }
+    if (sessionRevoked === true) {
       await supabase.auth.signOut({ scope: "local" });
       const target = request.nextUrl.clone();
       target.pathname = "/login";
