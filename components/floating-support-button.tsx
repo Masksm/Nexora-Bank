@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 
@@ -7,7 +7,7 @@ export function FloatingSupportButton() {
   const [position,setPosition]=useState({right:18,bottom:112});
   const [dragging,setDragging]=useState(false);
   const start=useRef({x:0,y:0,right:18,bottom:112,moved:false});
-  function pointerDown(event:React.PointerEvent<HTMLButtonElement>){
+  function pointerDown(event:ReactPointerEvent<HTMLButtonElement>){
     start.current={x:event.clientX,y:event.clientY,right:position.right,bottom:position.bottom,moved:false};
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);
