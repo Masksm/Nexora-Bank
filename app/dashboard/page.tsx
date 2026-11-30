@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { setDashboardAccount } from "./actions";
+import { BalanceVisibility } from "@/components/balance-visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +85,15 @@ export default async function DashboardPage() {
     if (error) { transactionsError = error; break; }
     transactions.push(...(data ?? []));
   }
+  const { data: externalRequests, error: externalRequestsError } = await supabase.from("external_transfer_requests")
+    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason")
+    .eq("user_id", user.id).in("status", ["pending", "rejected"]).order("created_at", { ascending: false });
+  for (const request of externalRequests ?? []) {
+    transactions.push({ id: request.id, reference: request.reference, transaction_type: "international_transfer",
+      status: request.status === "pending" ? "pending" : "declined",
+      description: "International transfer to " + request.beneficiary_name, created_at: request.created_at,
+      metadata: { review_required: request.status === "pending", amount_minor: Number(request.amount_minor), currency: request.currency, admin_reason: request.admin_reason } });
+  }
   transactions.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   const entryByTransaction = new Map<string, { amount_minor: number; currency: string }>();
@@ -102,7 +112,7 @@ export default async function DashboardPage() {
     postedIds.has(entry.transaction_id) && entry.currency === "USD" && new Date(entry.created_at) >= monthStart);
   const moneyIn = monthEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.amount_minor)), 0);
   const moneyOut = monthEntries.reduce((sum, entry) => sum + Math.max(0, -Number(entry.amount_minor)), 0);
-  const activityError = Boolean(entriesError || transactionsError);
+  const activityError = Boolean(entriesError || transactionsError || externalRequestsError);
 
   return (
     <div className="dashboard-shell">
@@ -117,7 +127,7 @@ export default async function DashboardPage() {
         <section className="dashboard-summary-grid">
           <article className="summary-card balance-card">
             <div className="summary-label">{pt("Available balance")} <Wallet size={17}/></div>
-            <div className="summary-amount">{primary ? money(availableMinor, primary.currency, locale) : "—"}</div>
+            <div className="summary-amount"><BalanceVisibility value={primary ? money(availableMinor, primary.currency, locale) : "—"} /></div>
             <div className="summary-foot">{primary ? `${primary.nickname || primary.account_name} · ${primary.currency}` : pt("No active account selected")}</div>
           </article>
           <article className="summary-card">
@@ -136,7 +146,7 @@ export default async function DashboardPage() {
           <article className="dashboard-panel account-panel">
             <div className="panel-heading"><div><span className="panel-kicker">{t("dashboard.accounts")}</span><h3>{t("dashboard.accountOverview")}</h3></div><Link href="/dashboard/accounts">{t("dashboard.viewAccounts")} <ArrowUpRight size={15}/></Link></div>
             {accountError ? <p className="dashboard-empty">{t("dashboard.loadingAccounts")}</p> :
-              primary ? <div className="account-row"><div className="account-symbol"><Wallet size={19}/></div><div className="account-details"><strong>{primary.nickname || primary.account_name}</strong><span>{primary.account_type} · {primary.account_number}</span></div><div className="account-balance"><strong>{money(Number(primary.balance_minor), primary.currency, locale)}</strong><span>{primary.status}</span></div></div> :
+              primary ? <div className="account-row"><div className="account-symbol"><Wallet size={19}/></div><div className="account-details"><strong>{primary.nickname || primary.account_name}</strong><span>{primary.account_type} · {primary.account_number}</span></div><div className="account-balance"><strong><BalanceVisibility value={money(Number(primary.balance_minor), primary.currency, locale)} /></strong><span>{primary.status}</span></div></div> :
               <div className="dashboard-empty">{t("dashboard.noAccount")}</div>}
             {primary && <div className="account-card-foot"><span>{t("dashboard.accountNumber")}</span><strong>{primary.account_number}</strong></div>}
             {activeAccounts.length > 1 && <form action={setDashboardAccount} className="overview-account-picker">
@@ -168,14 +178,14 @@ export default async function DashboardPage() {
             <div className="dashboard-recent-list">
               {recentTransactions.map(transaction => {
                 const entry = entryByTransaction.get(transaction.id);
-                const amount = entry?.amount_minor ?? 0;
+                const metadata = transaction.metadata as { review_required?: boolean; synthetic_demo?: boolean; amount_minor?: number; currency?: string; review_decision?: string } | null;\n                const amount = entry?.amount_minor ?? (metadata?.amount_minor ? -Math.abs(Number(metadata.amount_minor)) : 0);
                 const incoming = amount > 0;
-                const review = (transaction.metadata as { review_required?: boolean; synthetic_demo?: boolean } | null)?.review_required === true;
-                return <article className="dashboard-recent-row" key={transaction.id}>
+                const review = metadata?.review_required === true || transaction.status === "pending";\n                const statusLabel = metadata?.review_decision === "reject" || transaction.status === "declined" ? "Declined" : review ? "Pending" : transaction.status;
+                return <Link href={`/dashboard/transactions/${transaction.id}`} className="dashboard-recent-row dashboard-recent-row-link" key={transaction.id}>
                   <span className={incoming ? "recent-transaction-icon incoming" : "recent-transaction-icon"}>{incoming ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span>
                   <div className="recent-transaction-description"><strong>{pt(transaction.description || transaction.transaction_type.replaceAll("_", " "))}</strong><span>{dateLabel(transaction.created_at, locale)} · Ref {transaction.reference}</span></div>
-                  <div className="recent-transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(amount, entry?.currency ?? "USD", locale)}</strong><span className={"transaction-status " + (review ? "review" : transaction.status)}>{review ? t("dashboard.underReview") : pt(transaction.status)}</span></div>
-                </article>;
+                  <div className="recent-transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(amount, entry?.currency ?? metadata?.currency ?? "USD", locale)}</strong><span className={"transaction-status " + (review ? "review" : transaction.status)}>{pt(statusLabel)}</span></div>
+                </Link>;
               })}
             </div>}
         </section>
