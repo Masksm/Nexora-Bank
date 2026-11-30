@@ -95,7 +95,7 @@ export default async function TransactionsPage() {
       id: request.id, reference: request.reference, transaction_type: "international_transfer",
       status: request.status === "pending" ? "pending" : "declined",
       description: "International transfer to " + request.beneficiary_name,
-      created_at: request.created_at, review_required: request.status === "pending",
+      created_at: request.created_at, review_required: request.status === "pending", review_decision: null,
       amount_minor: -Math.abs(Number(request.amount_minor)), currency: request.currency,
     });
   }
