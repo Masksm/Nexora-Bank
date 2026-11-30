@@ -105,37 +105,7 @@ export default async function DashboardPage() {
   const activityError = Boolean(entriesError || transactionsError);
 
   return (
-    <main className="dashboard-shell">
-      <aside className="dashboard-sidebar">
-        <Link className="brand" href="/"><span className="brand-mark">N</span><span>NEXORA<span className="brand-light"> BANK</span></span></Link>
-        <div className="sidebar-label">{t("nav.yourBank")}</div>
-        <nav className="dashboard-nav" aria-label="Main navigation">
-          <Link className="active" href="/dashboard"><LayoutDashboard size={17}/> {t("nav.overview")}</Link>
-          <Link href="/dashboard/accounts"><Wallet size={17}/> {t("nav.accounts")}</Link>
-          <Link href="/dashboard/currencies"><Globe size={17}/> Multi-currency</Link>
-          <Link href="/dashboard/beneficiaries"><Contact size={17}/> {t("nav.beneficiaries")}</Link>
-          <Link href="/dashboard/transfers"><ArrowUpRight size={17}/> {t("nav.transfers")}</Link>
-          <Link href="/dashboard/cards"><CreditCard size={17}/> {t("nav.cards")}</Link>
-          <Link href="/dashboard/transactions"><FileText size={17}/> {t("nav.transactions")}</Link>
-          <Link href="/dashboard/analytics"><Activity size={17}/> {pt("Analytics")}</Link>
-          <Link href="/dashboard/statements"><FileText size={17}/> {pt("Statements")}</Link>
-          <Link href="/dashboard/scheduled-transfers"><CalendarClock size={17}/> {pt("Scheduled transfers")}</Link>
-          <Link href="/dashboard/savings"><PiggyBank size={17}/> {pt("Savings goals")}</Link>
-        </nav>
-        <div className="sidebar-label sidebar-bottom-label">{t("nav.preferences")}</div>
-        <nav className="dashboard-nav">
-          <Link href="/dashboard/notifications"><Bell size={17}/> {t("nav.notifications")}{Number(unreadCount ?? 0) > 0 && <span className="nav-count">{unreadCount}</span>}</Link>
-          <Link href="/dashboard/settings"><Settings size={17}/> {t("nav.settings")}</Link>
-          <Link href="/dashboard/security"><ShieldCheck size={17}/> {t("nav.security")}</Link>
-          <Link href="/dashboard/help"><HelpCircle size={17}/> {t("nav.help")}</Link>
-        </nav>
-        <div className="sidebar-footer">
-          <div className="avatar">{displayName.slice(0,1).toUpperCase()}</div>
-          <div className="sidebar-user"><strong>{displayName}</strong><span>{user.email}</span></div>
-          <form action={signOut}><button className="logout-button" type="submit" aria-label={t("nav.signOut")}><LogOut size={17}/></button></form>
-        </div>
-      </aside>
-
+    <div className="dashboard-shell">
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <div><span className="dashboard-eyebrow">{t("dashboard.eyebrow")}</span><h1>{t("nav.overview")}</h1></div>
@@ -211,6 +181,6 @@ export default async function DashboardPage() {
         </section>
 
       </section>
-    </main>
+    </div>
   );
 }
