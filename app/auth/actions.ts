@@ -112,7 +112,7 @@ export async function sendPasswordRecoveryCode(formData: FormData) {
 }
 
 export async function verifyPasswordRecoveryCode(formData: FormData) {
-  const token = String(formData.get("token") ?? "").trim();
+  // Email clients sometimes copy an OTP with spaces or a hyphen. Remove only those separators; never truncate the code.\n  const token = String(formData.get("token") ?? "").replace(/[\\s-]/g, "");
   const cookieStore = await cookies();
   const email = cookieStore.get("nexora_recovery_email")?.value ?? "";
   const expiresAt = Number(cookieStore.get("nexora_recovery_expires_at")?.value ?? 0);
