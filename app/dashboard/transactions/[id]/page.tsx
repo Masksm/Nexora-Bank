@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Clock3, FileText } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, FileText, ShieldCheck, ArrowDownLeft, ArrowUpRight, CalendarDays, Landmark, Wallet, CircleX } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PrintButton from "../../print-button";
 import { CopyButton } from "../../copy-button";
@@ -42,20 +42,29 @@ export default async function TransactionReceiptPage({ params }: Props) {
     const status = pending ? "Pending" : declined ? "Declined" : "Approved";
     return <main className="workspace-shell receipt-shell">
       <header className="workspace-header no-print"><Link href="/dashboard/transactions" className="workspace-back"><ArrowLeft size={16}/> {t("Transactions")}</Link><span className="workspace-overline">NEXORA BANK · TRANSACTION RECORD</span></header>
-      <section className="workspace-intro no-print"><div><span className="workspace-kicker">TRANSACTION DETAILS</span><h1>Transfer record</h1><p>Review the details recorded for this transfer request.</p></div></section>
-      <article className="workspace-panel receipt-card">
-        <div className="receipt-status"><span className={pending ? "receipt-status-icon pending" : "receipt-status-icon"}>{pending ? <Clock3 size={22}/> : <CheckCircle2 size={22}/>}</span><strong>{status}</strong><small>Submitted {new Date(request.created_at).toLocaleString(locale)}</small></div>
-        <div className="receipt-amount"><span>International transfer to {request.beneficiary_name}</span><strong>{money(Number(request.amount_minor),request.currency,locale)}</strong></div>
-        <div className="receipt-details">
-          <div><span>REFERENCE NUMBER</span><strong>{request.reference}</strong><CopyButton value={request.reference} locale={locale}/></div>
-          <div><span>BENEFICIARY</span><strong>{request.beneficiary_name}</strong></div>
-          <div><span>BANK</span><strong>{request.bank_name}</strong></div>
-          <div><span>DESTINATION</span><strong>{request.destination_country}</strong></div>
-          <div><span>ACCOUNT</span><strong>•••• {String(request.account_number ?? "").slice(-4)}</strong></div>
-          <div><span>STATUS</span><strong>{status}</strong></div>
-          {declined && request.admin_reason && <div><span>ADMINISTRATOR REASON</span><strong>{request.admin_reason}</strong></div>}
+      <section className="workspace-intro no-print"><div><span className="workspace-kicker">TRANSACTION DETAILS</span><h1>Transfer receipt</h1><p>Your transfer request, status and destination details.</p></div><PrintButton label="Download receipt"/></section>
+      <article className="workspace-panel receipt-card receipt-premium">
+        <div className="receipt-brandline"><span className="receipt-brandmark">N</span><div><strong>NEXORA BANK</strong><small>OFFICIAL TRANSACTION RECEIPT</small></div><span className="receipt-secure"><ShieldCheck size={14}/> SECURE RECORD</span></div>
+        <div className={"receipt-hero " + (pending ? "is-pending" : declined ? "is-declined" : "is-approved")}>
+          <div className="receipt-hero-top"><span className="receipt-status-icon">{pending ? <Clock3 size={21}/> : declined ? <CircleX size={21}/> : <CheckCircle2 size={21}/>}</span><span className="receipt-status-pill">{status}</span></div>
+          <span className="receipt-hero-label">INTERNATIONAL TRANSFER</span><strong className="receipt-hero-amount">{money(Number(request.amount_minor),request.currency,locale)}</strong>
+          <span className="receipt-hero-caption">{pending ? "Awaiting administrator review" : declined ? "This transfer request was declined" : "Transfer request approved"}</span>
+          <div className="receipt-hero-meta"><span><CalendarDays size={14}/> {new Date(request.created_at).toLocaleString(locale,{dateStyle:"medium",timeStyle:"short"})}</span><span><ArrowUpRight size={14}/> To {request.beneficiary_name}</span></div>
         </div>
-        <div className="receipt-ledger"><div className="receipt-ledger-heading"><FileText size={15}/> TRANSFER STATUS</div><p>{pending ? "This transfer is awaiting administrator review. No amount has been debited." : declined ? "This transfer was declined. No amount was debited from your account." : "This transfer request was approved."}</p></div>
+        <section className="receipt-section"><div className="receipt-section-heading"><span>01</span><div><strong>Transfer destination</strong><small>Where this transfer was intended to go</small></div></div>
+          <div className="receipt-beneficiary"><span className="receipt-beneficiary-icon"><Landmark size={20}/></span><div><strong>{request.beneficiary_name}</strong><small>{request.bank_name}</small></div><span className="receipt-country">{request.destination_country}</span></div>
+          <div className="receipt-detail-grid"><div><span>BENEFICIARY</span><strong>{request.beneficiary_name}</strong></div><div><span>BANK</span><strong>{request.bank_name}</strong></div><div><span>DESTINATION COUNTRY</span><strong>{request.destination_country}</strong></div><div><span>ACCOUNT NUMBER</span><strong>•••• •••• {String(request.account_number ?? "").slice(-4)}</strong></div></div>
+        </section>
+        <section className="receipt-section"><div className="receipt-section-heading"><span>02</span><div><strong>Transaction information</strong><small>Identifiers and processing details</small></div></div>
+          <div className="receipt-detail-grid"><div className="receipt-reference-field"><span>REFERENCE NUMBER</span><strong>{request.reference}</strong><CopyButton value={request.reference} locale={locale}/></div><div><span>REQUEST ID</span><strong className="receipt-mono">{request.id}</strong></div><div><span>AMOUNT</span><strong>{money(Number(request.amount_minor),request.currency,locale)}</strong></div><div><span>CURRENCY</span><strong>{request.currency}</strong></div><div><span>SUBMITTED</span><strong>{new Date(request.created_at).toLocaleString(locale)}</strong></div><div><span>CURRENT STATUS</span><strong>{status}</strong></div>
+          {declined && request.admin_reason && <div className="receipt-reason"><span>ADMINISTRATOR'S REASON</span><strong>{request.admin_reason}</strong></div>}</div>
+        </section>
+        <section className="receipt-section receipt-progress-section"><div className="receipt-section-heading"><span>03</span><div><strong>Processing timeline</strong><small>Current progress of this request</small></div></div>
+          <div className="receipt-timeline"><div className="receipt-timeline-item complete"><span><CheckCircle2 size={15}/></span><div><strong>Request submitted</strong><small>{new Date(request.created_at).toLocaleString(locale)}</small></div></div>
+          <div className={"receipt-timeline-item " + (pending ? "current" : declined ? "declined" : "complete")}><span>{pending ? <Clock3 size={15}/> : declined ? <CircleX size={15}/> : <CheckCircle2 size={15}/>}</span><div><strong>{pending ? "Awaiting administrator review" : declined ? "Request declined" : "Request approved"}</strong><small>{pending ? "A decision has not yet been recorded" : declined ? "The administrator declined this request" : "The administrator approved this request"}</small></div></div></div>
+        </section>
+        <div className={"receipt-ledger receipt-outcome " + (pending ? "is-pending" : declined ? "is-declined" : "is-approved")}><div className="receipt-ledger-heading"><FileText size={15}/> IMPORTANT ACCOUNTING NOTE</div><p>{pending ? "This transfer is awaiting administrator review. No amount has been debited from your account at this stage." : declined ? "This transfer was declined. No amount was debited from your account." : "This transfer request was approved. Approval status does not by itself confirm external bank settlement."}</p></div>
+        <footer className="receipt-footer"><span><ShieldCheck size={14}/> Generated securely by Nexora Bank</span><span>Keep this reference for your records</span></footer>
       </article>
     </main>;
   }
@@ -74,24 +83,29 @@ export default async function TransactionReceiptPage({ params }: Props) {
 
   return <main className="workspace-shell receipt-shell">
     <header className="workspace-header no-print"><Link href="/dashboard/transactions" className="workspace-back"><ArrowLeft size={16}/> {t("Transactions")}</Link><span className="workspace-overline">{t("NEXORA BANK · TRANSACTION RECORD")}</span></header>
-    <section className="workspace-intro no-print"><div><span className="workspace-kicker">{t("TRANSACTION DETAILS")}</span><h1>{t("Transaction record")}</h1><p>{t("Review the details recorded for this account activity.")}</p></div><PrintButton label="Download receipt"/></section>
-    <article className="workspace-panel receipt-card">
-      <div className="receipt-status"><span className={review ? "receipt-status-icon pending" : "receipt-status-icon"}>{review ? <Clock3 size={22}/> : <CheckCircle2 size={22}/>}</span><strong>{statusLabel}</strong><small>{transaction.posted_at ? "Posted " + new Date(transaction.posted_at).toLocaleString(locale) : "Recorded " + new Date(transaction.created_at).toLocaleString(locale)}</small></div>
-      <div className="receipt-amount"><span>{transaction.description ? t(transaction.description) : t(transaction.transaction_type.replaceAll("_", " "))}</span><strong>{incoming ? "+" : ""}{money(total, entries[0].currency, locale)}</strong></div>
-      <div className="receipt-details">
-        <div><span>{t("REFERENCE NUMBER")}</span><strong>{transaction.reference}</strong><CopyButton value={transaction.reference} locale={locale}/></div>
-        <div><span>{t("TRANSACTION TYPE")}</span><strong>{t(transaction.transaction_type.replaceAll("_", " "))}</strong></div>
-        <div><span>{t("DATE & TIME")}</span><strong>{new Date(transaction.created_at).toLocaleString(locale)}</strong></div>
-        <div><span>{t("STATUS")}</span><strong className="receipt-capitalize">{statusLabel}</strong></div>
-        {metadata?.review_reason && <div><span>{t("ADMINISTRATOR REASON")}</span><strong>{metadata.review_reason}</strong></div>}
-        {metadata?.source_account && <div><span>{t("FROM ACCOUNT")}</span><strong>•••• {metadata.source_account.slice(-4)}</strong></div>}
-        {metadata?.destination_account_number && <div><span>{t("TO ACCOUNT")}</span><strong>•••• {metadata.destination_account_number.slice(-4)}</strong></div>}
-        {metadata?.scheduled_execution && <div><span>{t("PAYMENT METHOD")}</span><strong>{t("Scheduled transfer")}</strong></div>}
-        <div><span>{t("POSTING TIME")}</span><strong>{transaction.posted_at ? new Date(transaction.posted_at).toLocaleString(locale) : "Awaiting approval"}</strong></div>
-
+    <section className="workspace-intro no-print"><div><span className="workspace-kicker">{t("TRANSACTION DETAILS")}</span><h1>{t("Transaction receipt")}</h1><p>{t("A detailed record of this account activity.")}</p></div><PrintButton label="Download receipt"/></section>
+    <article className="workspace-panel receipt-card receipt-premium">
+      <div className="receipt-brandline"><span className="receipt-brandmark">N</span><div><strong>NEXORA BANK</strong><small>OFFICIAL TRANSACTION RECEIPT</small></div><span className="receipt-secure"><ShieldCheck size={14}/> SECURE RECORD</span></div>
+      <div className={"receipt-hero " + (review || transaction.status === "pending" ? "is-pending" : statusLabel.toLowerCase().includes("declin") ? "is-declined" : "is-approved")}>
+        <div className="receipt-hero-top"><span className="receipt-status-icon">{review || transaction.status === "pending" ? <Clock3 size={21}/> : statusLabel.toLowerCase().includes("declin") ? <CircleX size={21}/> : <CheckCircle2 size={21}/>}</span><span className="receipt-status-pill">{statusLabel}</span></div>
+        <span className="receipt-hero-label">{t(transaction.transaction_type.replaceAll("_", " ").toUpperCase())}</span><strong className="receipt-hero-amount">{incoming ? "+" : "−"}{money(total, entries[0].currency, locale)}</strong>
+        <span className="receipt-hero-caption">{transaction.description ? t(transaction.description) : t(transaction.transaction_type.replaceAll("_", " "))}</span>
+        <div className="receipt-hero-meta"><span><CalendarDays size={14}/> {new Date(transaction.created_at).toLocaleString(locale,{dateStyle:"medium",timeStyle:"short"})}</span><span>{incoming ? <ArrowDownLeft size={14}/> : <ArrowUpRight size={14}/>} {incoming ? t("Money received") : t("Money sent")}</span></div>
       </div>
-      <div className="receipt-ledger"><div className="receipt-ledger-heading"><FileText size={15}/> {t("ACCOUNT ENTRIES")}</div>{entries.map((entry,index)=>{const account=accountById.get(entry.account_id);const amount=Number(entry.amount_minor);return <div className="receipt-ledger-row" key={index}><div><strong>{account?.account_name ?? "Account"}</strong><span>Account ending {account?.account_number?.slice(-4) ?? "••••"}</span></div><strong className={amount>0?"positive":""}>{amount>0?"+":"−"}{money(amount,entry.currency,locale)}</strong></div>})}</div>
-      
+      <section className="receipt-section"><div className="receipt-section-heading"><span>01</span><div><strong>{t("Transaction information")}</strong><small>{t("Reference and processing details")}</small></div></div>
+        <div className="receipt-detail-grid"><div className="receipt-reference-field"><span>{t("REFERENCE NUMBER")}</span><strong>{transaction.reference}</strong><CopyButton value={transaction.reference} locale={locale}/></div><div><span>{t("TRANSACTION TYPE")}</span><strong>{t(transaction.transaction_type.replaceAll("_", " "))}</strong></div><div><span>{t("DATE & TIME")}</span><strong>{new Date(transaction.created_at).toLocaleString(locale)}</strong></div><div><span>{t("STATUS")}</span><strong>{statusLabel}</strong></div><div><span>{t("POSTING TIME")}</span><strong>{transaction.posted_at ? new Date(transaction.posted_at).toLocaleString(locale) : t("Awaiting approval")}</strong></div><div><span>{t("CURRENCY")}</span><strong>{entries[0].currency}</strong></div>
+        {metadata?.scheduled_execution && <div><span>{t("PAYMENT METHOD")}</span><strong>{t("Scheduled transfer")}</strong></div>}{metadata?.review_reason && <div className="receipt-reason"><span>{t("ADMINISTRATOR REASON")}</span><strong>{metadata.review_reason}</strong></div>}</div>
+      </section>
+      <section className="receipt-section"><div className="receipt-section-heading"><span>02</span><div><strong>{t("Account details")}</strong><small>{t("Accounts affected by this transaction")}</small></div></div>
+        <div className="receipt-account-list">{entries.map((entry,index)=>{const account=accountById.get(entry.account_id);const amount=Number(entry.amount_minor);return <div className="receipt-account-row" key={index}><span className="receipt-account-icon"><Wallet size={18}/></span><div className="receipt-account-name"><strong>{account?.account_name ?? t("Account")}</strong><small>{t("Account ending")} {account?.account_number?.slice(-4) ?? "••••"} · {entry.currency}</small></div><strong className={amount>0?"receipt-credit":"receipt-debit"}>{amount>0?"+":"−"}{money(amount,entry.currency,locale)}</strong></div>})}</div>
+        <div className="receipt-ledger-total"><span>{t("Transaction amount")}</span><strong>{incoming ? "+" : "−"}{money(total, entries[0].currency, locale)}</strong></div>
+      </section>
+      <section className="receipt-section receipt-progress-section"><div className="receipt-section-heading"><span>03</span><div><strong>{t("Processing timeline")}</strong><small>{t("Transaction status history")}</small></div></div>
+        <div className="receipt-timeline"><div className="receipt-timeline-item complete"><span><CheckCircle2 size={15}/></span><div><strong>{t("Transaction recorded")}</strong><small>{new Date(transaction.created_at).toLocaleString(locale)}</small></div></div>
+        <div className={"receipt-timeline-item " + (review || transaction.status === "pending" ? "current" : statusLabel.toLowerCase().includes("declin") ? "declined" : "complete")}><span>{review || transaction.status === "pending" ? <Clock3 size={15}/> : statusLabel.toLowerCase().includes("declin") ? <CircleX size={15}/> : <CheckCircle2 size={15}/>}</span><div><strong>{statusLabel}</strong><small>{transaction.posted_at ? new Date(transaction.posted_at).toLocaleString(locale) : t("Awaiting approval or final posting")}</small></div></div></div>
+      </section>
+      <div className="receipt-ledger receipt-outcome"><div className="receipt-ledger-heading"><FileText size={15}/> {t("ACCOUNTING DETAILS")}</div><p>{t("This receipt reflects the account entries recorded for this transaction. Use the reference number above when contacting Nexora Bank support.")}</p></div>
+      <footer className="receipt-footer"><span><ShieldCheck size={14}/> {t("Generated securely by Nexora Bank")}</span><span>{t("Keep this reference for your records")}</span></footer>
     </article>
   </main>;
 }
