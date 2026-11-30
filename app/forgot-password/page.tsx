@@ -10,7 +10,7 @@ import {
 } from "@/app/auth/actions";
 import RecoveryCodeForm from "@/app/forgot-password/recovery-code-form";
 
-type Props = { searchParams: Promise<{ step?: string; error?: string }> };
+type Props = { searchParams: Promise<{ step?: string; error?: string; ref?: string }> };
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +42,7 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
         <div className="auth-kicker">ACCOUNT RECOVERY</div>
         <h1>{step === "request" ? <>Reset your<br /><em>password.</em></> : step === "verify" ? <>Check your<br /><em>email.</em></> : <>Choose a new<br /><em>password.</em></>}</h1>
         <p className="auth-intro">{step === "request" ? "Enter the email address registered to your Nexora account." : step === "verify" ? "Enter the numeric recovery code sent to your registered email." : "Your email has been verified. Set a new password for your account."}</p>
-        {params.error && <p className="form-message error" role="alert">{params.error}</p>}
+        {params.error && <p className="form-message error" role="alert">{params.error}{params.ref && <><br /><small>Support reference: {params.ref}</small></>}</p>}
         {step === "request" ? (
           <form action={sendPasswordRecoveryCode} className="auth-form">
             <label htmlFor="email">{t("Email address")}</label>
