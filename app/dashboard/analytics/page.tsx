@@ -8,8 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-function money(minor: number, locale: SupportedLocale) {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(minor / 100);
+function money(minor: number, locale: SupportedLocale, currency: string) {
+  return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(minor / 100);
 }
 function category(type: string, description: string | null) {
   const value = (type + " " + (description || "")).toLowerCase();
@@ -27,8 +27,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: accounts, error: accountError } = await supabase.from("bank_accounts").select("id").eq("user_id", user.id).eq("currency","USD");
-  const accountIds = (accounts ?? []).map((a) => a.id);
+  const { data: accounts, error: accountError } = await supabase.from("bank_accounts").select("id,currency").eq("user_id", user.id);
+  const currencies = [...new Set((accounts ?? []).map((a) => String(a.currency || "").toUpperCase()).filter(Boolean))].sort();
+  const requestedCurrency = String(params.currency || "").toUpperCase();
+  const selectedCurrency = currencies.includes(requestedCurrency) ? requestedCurrency : (currencies.includes("USD") ? "USD" : (currencies[0] || "USD"));
+  const accountIds = (accounts ?? []).filter((a) => String(a.currency || "").toUpperCase() === selectedCurrency).map((a) => a.id);
   const entries: Array<{ transaction_id: string; account_id: string; amount_minor: number; created_at: string }> = [];
   let failed = Boolean(accountError);
   if (accountIds.length && !failed) {
