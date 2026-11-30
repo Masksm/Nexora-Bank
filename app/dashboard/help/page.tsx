@@ -35,7 +35,7 @@ export default async function HelpPage({ searchParams }: Props) {
   const {data:receiptRows}=procedureIds.length?await supabase.from("support_payment_receipts").select("id,procedure_id,original_filename,mime_type,file_size_bytes,review_status,submitted_at,review_note,storage_path").in("procedure_id",procedureIds).order("submitted_at",{ascending:false}):{data:[]};
   const receiptsByProcedure=new Map<string,Array<{id:string;original_filename:string;mime_type:string;file_size_bytes:number;review_status:string;submitted_at:string;review_note:string|null;signedUrl:string|null}>>();
   for(const receipt of receiptRows??[]){const {data}=await supabase.storage.from("payment-receipts").createSignedUrl(receipt.storage_path,600);const list=receiptsByProcedure.get(receipt.procedure_id)??[];list.push({...receipt,signedUrl:data?.signedUrl??null});receiptsByProcedure.set(receipt.procedure_id,list);}
-  return <main className="workspace-shell">
+  return <main className="workspace-shell support-page">
     <header className="workspace-header"><Link href="/dashboard" className="workspace-back"><ArrowLeft size={16}/> {t("Overview")}</Link><span className="workspace-overline">{t("NEXORA BANK · SUPPORT")}</span></header>
     <section className="workspace-intro"><div><span className="workspace-kicker">{t("WE’RE HERE TO HELP")}</span><h1>{t("Help centre")}</h1><p>{t("Send a request and continue the conversation with customer care.")}</p></div></section>
     {params.error && <div className="workspace-alert">{params.error}</div>}
