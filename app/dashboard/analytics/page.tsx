@@ -21,7 +21,8 @@ function category(type: string, description: string | null) {
   return "Other activity";
 }
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ currency?: string }> }) {\n  const params = await searchParams;
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ currency?: string }> }) {
+  const params = await searchParams;
   const locale = ((await cookies()).get("nexora_locale")?.value || "en") as SupportedLocale;
   const t = (value: string) => pageText(locale, value);
   const supabase = await createClient();
@@ -72,7 +73,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <header className="workspace-header"><Link href="/dashboard" className="workspace-back"><ArrowLeft size={16}/> {t("Overview")}</Link><span className="workspace-overline">{t("NEXORA BANK · INSIGHTS")}</span></header>
     <section className="workspace-intro"><div><span className="workspace-kicker">{t("YOUR MONEY, AT A GLANCE")}</span><h1>{t("Spending analytics")}</h1><p>{t("Understand how money moves across your accounts.")}</p></div><Link href="/dashboard/statements" className="workspace-download">{t("View statements")}</Link></section>
     {failed ? <div className="workspace-alert">{t("We couldn’t load complete account activity. Refresh and try again.")}</div> : <>
-      <p className="workspace-disclaimer"></p>
+      <form method="get" className="analytics-currency-filter"><label htmlFor="analytics-currency">{t("Analyse account currency")}</label><div><select id="analytics-currency" name="currency" value={selectedCurrency} onChange={(event) => { (event.currentTarget.form as HTMLFormElement).requestSubmit(); }} aria-label={t("Select account currency")}>{currencies.map((currency) => <option key={currency} value={currency}>{currency} · {(accounts ?? []).filter((a) => String(a.currency || "").toUpperCase() === currency).length} {t("accounts")}</option>)}</select><span>{t("Showing posted activity in")} {selectedCurrency}</span></div></form>
       <section className="analytics-summary">
         <article className="analytics-stat"><span>{t("This month · Money in")}</span><strong>{money(income,locale,selectedCurrency)}</strong><small><ArrowDownLeft size={14}/> {t("Posted credits")}</small></article>
         <article className="analytics-stat"><span>{t("This month · Money out")}</span><strong>{money(spending,locale,selectedCurrency)}</strong><small><ArrowUpRight size={14}/> {t("Posted debits")}</small></article>
