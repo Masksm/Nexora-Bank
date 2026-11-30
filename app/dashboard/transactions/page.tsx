@@ -63,7 +63,10 @@ export default async function TransactionsPage() {
     }
   }
 
-  const failed = Boolean(entriesError || transactionsError);
+  const { data: externalRequests, error: externalRequestsError } = await supabase.from("external_transfer_requests")
+    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at")
+    .eq("user_id", user.id).in("status", ["pending", "rejected"]);
+  const failed = Boolean(entriesError || transactionsError || externalRequestsError);
   const history = allTransactions
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .map((transaction) => {
@@ -79,7 +82,18 @@ export default async function TransactionsPage() {
         amount_minor: entry?.amount_minor ?? 0,
         currency: entry?.currency ?? "USD",
       };
-    }).slice(0, 1000);
+    });
+  for (const request of externalRequests ?? []) {
+    history.push({
+      id: request.id, reference: request.reference, transaction_type: "international_transfer",
+      status: request.status === "pending" ? "pending" : "declined",
+      description: "International transfer to " + request.beneficiary_name,
+      created_at: request.created_at, review_required: request.status === "pending",
+      amount_minor: -Math.abs(Number(request.amount_minor)), currency: request.currency,
+    });
+  }
+  history.sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  history.splice(1000);
 
   return (
     <main className="workspace-shell">
