@@ -184,9 +184,10 @@ export async function verifyPasswordRecoveryCode(formData: FormData) {
   }));
 
   if (verificationError) {
-    const message = Date.now() >= expiresAt
-      ? "Your%20recovery%20code%20has%20expired%20in%20this%20session.%20Request%20a%20new%20one."
-      : "Supabase%20rejected%20this%20code.%20The%20diagnostic%20has%20been%20recorded.%20Request%20a%20fresh%20code%20and%20try%20again.";
+    const isExpiredOrUsed = verificationError.code === "otp_expired" || /expired|already used/i.test(verificationError.message || "");
+    const message = isExpiredOrUsed
+      ? "This%20code%20has%20expired%20or%20was%20already%20used.%20Request%20a%20new%20code%20and%20use%20only%20the%20latest%20email."
+      : "Supabase%20rejected%20the%20code.%20Check%20the%20digits%20and%20use%20the%20latest%20email.";
     redirect("/forgot-password?step=verify&error=" + message + "&ref=" + diagnosticId);
   }
 
