@@ -79,6 +79,7 @@ export default async function TransactionsPage() {
         description: transaction.description,
         created_at: transaction.created_at,
             review_required: transaction.metadata?.review_required === true,
+        review_decision: transaction.metadata?.review_decision ?? null,
         amount_minor: entry?.amount_minor ?? 0,
         currency: entry?.currency ?? "USD",
       };
