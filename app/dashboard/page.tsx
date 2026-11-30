@@ -5,7 +5,7 @@ import { pageText } from "@/lib/page-translations";
 import { isLanguagePreference, type SupportedLocale } from "@/lib/locale";
 import { redirect } from "next/navigation";
 import {
-  ArrowDownLeft, ArrowUpRight, Bell, Headset, Contact, CreditCard, FileText, Activity, CalendarClock,
+  ArrowDownLeft, ArrowUpRight, Bell, Contact, CreditCard, FileText, Activity, CalendarClock,
   HelpCircle, LayoutDashboard, LogOut, Plus, Settings, ShieldCheck, Wallet, PiggyBank, Globe,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -125,7 +125,7 @@ export default async function DashboardPage() {
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <div><span className="dashboard-eyebrow">{t("dashboard.eyebrow")}</span><h1>{t("nav.overview")}</h1></div>
-          <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span><Link href="/dashboard/help" className="notification-button" aria-label="Customer support" title="Customer support"><Headset size={18}/></Link><Link href="/dashboard/notifications" className="notification-button" aria-label={Number(unreadCount ?? 0) ? `Notifications, ${unreadCount} unread` : "Notifications"}><Bell size={18}/>{Number(unreadCount ?? 0) > 0 && <i className="notification-dot"/>}</Link></div>
+          <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span></div>
         </header>
 
         <div className="dashboard-welcome"><div><p>{t("dashboard.welcomeEyebrow")}</p><h2>{t("dashboard.greeting")}, {displayName.split(" ")[0]}.</h2><span>{t("dashboard.welcome")}</span></div><div className="welcome-date">{new Intl.DateTimeFormat(locale,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</div></div>
