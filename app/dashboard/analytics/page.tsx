@@ -21,7 +21,7 @@ function category(type: string, description: string | null) {
   return "Other activity";
 }
 
-export default async function AnalyticsPage() {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ currency?: string }> }) {\n  const params = await searchParams;
   const locale = ((await cookies()).get("nexora_locale")?.value || "en") as SupportedLocale;
   const t = (value: string) => pageText(locale, value);
   const supabase = await createClient();
@@ -69,11 +69,11 @@ export default async function AnalyticsPage() {
     <header className="workspace-header"><Link href="/dashboard" className="workspace-back"><ArrowLeft size={16}/> {t("Overview")}</Link><span className="workspace-overline">{t("NEXORA BANK · INSIGHTS")}</span></header>
     <section className="workspace-intro"><div><span className="workspace-kicker">{t("YOUR MONEY, AT A GLANCE")}</span><h1>{t("Spending analytics")}</h1><p>{t("Understand how money moves across your accounts.")}</p></div><Link href="/dashboard/statements" className="workspace-download">{t("View statements")}</Link></section>
     {failed ? <div className="workspace-alert">{t("We couldn’t load complete account activity. Refresh and try again.")}</div> : <>
-      <p className="workspace-disclaimer">These analytics currently summarize USD accounts only. Other currency balances remain separate in Multi-currency accounts.</p>
+      <p className="workspace-disclaimer"></p>
       <section className="analytics-summary">
-        <article className="analytics-stat"><span>{t("This month · Money in")}</span><strong>{money(income,locale)}</strong><small><ArrowDownLeft size={14}/> {t("Posted credits")}</small></article>
-        <article className="analytics-stat"><span>{t("This month · Money out")}</span><strong>{money(spending,locale)}</strong><small><ArrowUpRight size={14}/> {t("Posted debits")}</small></article>
-        <article className="analytics-stat"><span>{t("This month · Net movement")}</span><strong className={income-spending>=0?"positive":""}>{money(income-spending,locale)}</strong><small>{t("Credits less debits")}</small></article>
+        <article className="analytics-stat"><span>{t("This month · Money in")}</span><strong>{money(income,locale,selectedCurrency)}</strong><small><ArrowDownLeft size={14}/> {t("Posted credits")}</small></article>
+        <article className="analytics-stat"><span>{t("This month · Money out")}</span><strong>{money(spending,locale,selectedCurrency)}</strong><small><ArrowUpRight size={14}/> {t("Posted debits")}</small></article>
+        <article className="analytics-stat"><span>{t("This month · Net movement")}</span><strong className={income-spending>=0?"positive":""}>{money(income-spending,locale,selectedCurrency)}</strong><small>{t("Credits less debits")}</small></article>
       </section>
       <section className="analytics-grid">
         <article className="workspace-panel analytics-panel"><div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("SIX-MONTH VIEW")}</span><h2>{t("Income and spending")}</h2></div></div>
@@ -81,7 +81,7 @@ export default async function AnalyticsPage() {
           <div className="analytics-legend"><span><i className="legend-in"/> {t("Money in")}</span><span><i className="legend-out"/> {t("Money out")}</span></div>
         </article>
         <article className="workspace-panel analytics-panel"><div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("POSTED DEBITS")}</span><h2>{t("Spending categories")}</h2></div></div>
-          {sortedCategories.length ? <div className="category-list">{sortedCategories.map(([name,value])=><div className="category-row" key={name}><div><strong>{name}</strong><b>{money(value,locale)}</b></div><span className="category-track"><i style={{width:(value/maxCategory*100)+"%"}}/></span></div>)}</div> : <div className="workspace-empty"><Activity size={24}/><p>{t("Spending categories will appear after posted debits are recorded.")}</p></div>}
+          {sortedCategories.length ? <div className="category-list">{sortedCategories.map(([name,value])=><div className="category-row" key={name}><div><strong>{name}</strong><b>{money(value,locale,selectedCurrency)}</b></div><span className="category-track"><i style={{width:(value/maxCategory*100)+"%"}}/></span></div>)}</div> : <div className="workspace-empty"><Activity size={24}/><p>{t("Spending categories will appear after posted debits are recorded.")}</p></div>}
         </article>
       </section>
     </>}
