@@ -5,11 +5,11 @@ import { ArrowLeft, FileText } from "lucide-react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import { createClient } from "@/lib/supabase/server";
-import PrintButton from "../print-button";
+import PrintButton from "../print-button";\nimport { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
-function money(minor:number,locale:SupportedLocale){return new Intl.NumberFormat(locale,{style:"currency",currency:"USD"}).format(minor/100);}
+function money(minor:number,locale:SupportedLocale,currency:string){return new Intl.NumberFormat(locale,{style:"currency",currency}).format(minor/100);}
 
 export default async function StatementsPage({searchParams}:Props){
   const locale=((await cookies()).get("nexora_locale")?.value||"en") as SupportedLocale;
@@ -29,7 +29,7 @@ export default async function StatementsPage({searchParams}:Props){
   const {data:accounts,error:accountError}=await supabase.from("bank_accounts").select("id,account_number,account_name,nickname,currency").eq("user_id",user.id).eq("currency","USD");
   const ids=(accounts??[]).map(a=>a.id);
   const entries:Array<{transaction_id:string;account_id:string;amount_minor:number;currency:string;created_at:string}>=[];
-  let failed=Boolean(accountError||invalidRange);
+  let failed=Boolean(accountError||historyError||invalidRange);
   if(ids.length&&!failed){
     for(let offset=0;;offset+=1000){
       let query=supabase.from("ledger_entries").select("transaction_id,account_id,amount_minor,currency,created_at").in("account_id",ids).order("created_at",{ascending:false}).range(offset,offset+999);
@@ -49,7 +49,7 @@ export default async function StatementsPage({searchParams}:Props){
   }
   const tx=new Map(transactions.map(t=>[t.id,t]));
   const accountNames=new Map((accounts??[]).map(a=>[a.id,a.nickname||a.account_name]));
-  const rows=entries.filter(e=>tx.get(e.transaction_id)?.status==="posted").map(e=>({...e,transaction:tx.get(e.transaction_id)!})).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  const rows=entries.filter(e=>{const transaction=tx.get(e.transaction_id);return transaction?.status==="posted"&&!isNonCustomerActivity(transaction.transaction_type);}).map(e=>{const transaction=tx.get(e.transaction_id)!;const converted=convertAccountAmountToCurrentCurrency(Number(e.amount_minor),e.currency,e.created_at,currencyHistory??[]);return {...e,amount_minor:converted.amount_minor,currency:converted.currency,transaction};}).filter(e=>e.currency===currentCurrency).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
   const credits=rows.reduce((s,e)=>s+Math.max(0,Number(e.amount_minor)),0);
   const debits=rows.reduce((s,e)=>s+Math.max(0,-Number(e.amount_minor)),0);
   return <main className="workspace-shell statement-shell">
@@ -59,9 +59,9 @@ export default async function StatementsPage({searchParams}:Props){
     <section className="statement-document">
       <div className="statement-brand"><div><strong>{t("NEXORA BANK")}</strong><span>{t("ACCOUNT STATEMENT")}</span></div><FileText size={28}/></div>
       <div className="statement-meta"><div><span>{t("ACCOUNT HOLDER")}</span><strong>{user.email}</strong></div><div><span>{t("STATEMENT PERIOD")}</span><strong>{from||"All available"} to {to||"Present"}</strong></div><div><span>{t("GENERATED")}</span><strong>{new Date().toLocaleDateString(locale,{dateStyle:"long"})}</strong></div></div>
-      <p className="workspace-disclaimer">This statement currently includes USD accounts only. Other currency balances are held separately and are not combined into this USD statement.</p><div className="statement-totals"><div><span>{t("Total credits")}</span><strong>{money(credits,locale)}</strong></div><div><span>{t("Total debits")}</span><strong>{money(debits,locale)}</strong></div><div><span>{t("Net movement")}</span><strong>{money(credits-debits,locale)}</strong></div></div>
+      <p className="workspace-disclaimer">All account activity is displayed in your current preferred currency ({currentCurrency}). Historical amounts are translated using the exchange rates saved when you changed your account currency.</p><div className="statement-totals"><div><span>{t("Total credits")}</span><strong>{money(credits,locale,currentCurrency)}</strong></div><div><span>{t("Total debits")}</span><strong>{money(debits,locale,currentCurrency)}</strong></div><div><span>{t("Net movement")}</span><strong>{money(credits-debits,locale,currentCurrency)}</strong></div></div>
       {invalidRange?<div className="workspace-alert">{t("Enter valid dates and ensure the start date is on or before the end date.")}</div>:failed?<div className="workspace-alert">{t("We could not load a complete statement. Refresh and try again.")}</div>:rows.length===0?<div className="workspace-empty"><p>{t("No posted transactions were found for this period.")}</p></div>:
-      <div className="statement-table-wrap"><table className="statement-table"><thead><tr><th>{t("Date")}</th><th>{t("Account")}</th><th>{t("Description")}</th><th>{t("Reference")}</th><th>{t("Status")}</th><th className="numeric">{t("Amount")}</th></tr></thead><tbody>{rows.map((row,index)=><tr key={row.transaction_id+"-"+row.account_id+"-"+index}><td>{new Date(row.created_at).toLocaleDateString(locale)}</td><td>{accountNames.get(row.account_id)||"Account"}</td><td>{row.transaction.description||row.transaction.transaction_type.replaceAll("_"," ")}</td><td>{row.transaction.reference}</td><td>{t("Posted")}</td><td className="numeric">{money(Number(row.amount_minor),locale)}</td></tr>)}</tbody></table></div>}
+      <div className="statement-table-wrap"><table className="statement-table"><thead><tr><th>{t("Date")}</th><th>{t("Account")}</th><th>{t("Description")}</th><th>{t("Reference")}</th><th>{t("Status")}</th><th className="numeric">{t("Amount")}</th></tr></thead><tbody>{rows.map((row,index)=><tr key={row.transaction_id+"-"+row.account_id+"-"+index}><td>{new Date(row.created_at).toLocaleDateString(locale)}</td><td>{accountNames.get(row.account_id)||"Account"}</td><td>{row.transaction.description||row.transaction.transaction_type.replaceAll("_"," ")}</td><td>{row.transaction.reference}</td><td>{t("Posted")}</td><td className="numeric">{money(Number(row.amount_minor),locale,currentCurrency)}</td></tr>)}</tbody></table></div>}
       
     </section>
   </main>;
