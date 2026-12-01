@@ -43,7 +43,7 @@ export function TransferDestination({accounts,beneficiaries,locale,preferredAcco
  const [externalBusy,setExternalBusy]=useState(false);
  const [externalMessage,setExternalMessage]=useState("");
  const [externalReview,setExternalReview]=useState<{requestId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;bank:string;country:string;submittedAt:string;currency:string}|null>(null);
- const t=(value:string)=>pageText(locale,value),active=accounts.filter(a=>a.status==="active"),selectedSource=active.find(a=>a.account_id===sourceId)??active.find(a=>a.account_id===preferredAccountId)??active[0]??null;
+ const t=(value:string)=>pageText(locale,value),activeAccounts=accounts.filter(a=>a.status==="active"),active=preferredAccountId&&activeAccounts.some(a=>a.account_id===preferredAccountId)?activeAccounts.filter(a=>a.account_id===preferredAccountId):activeAccounts.slice(0,1),selectedSource=active.find(a=>a.account_id===sourceId)??active[0]??null;
  const internalTransactionId=internalReview?.transactionId;
  const internalReviewStatus=internalReview?.status;
  useEffect(()=>{
