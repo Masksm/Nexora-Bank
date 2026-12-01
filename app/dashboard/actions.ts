@@ -170,7 +170,7 @@ export async function switchPrimaryCurrency(formData: FormData) {
   const accountId = String(formData.get("account_id") || "");
   const quoteId = String(formData.get("quote_id") || "");
   const pin = String(formData.get("pin") || "");
-  if (!/^[0-9a-f-]{36}$/i.test(accountId) || !/^[0-9a-f-]{36}$/i.test(quoteId) || !/^\\d{6}$/.test(pin)) {
+  if (!/^[0-9a-f-]{36}$/i.test(accountId) || !/^[0-9a-f-]{36}$/i.test(quoteId) || !/^\d{6}$/.test(pin)) {
     return { success: false, error: "Enter a valid account, fresh exchange quote and six-digit transaction PIN." };
   }
 
