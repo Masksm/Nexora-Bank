@@ -81,7 +81,7 @@ export async function lookupInternalRecipient(accountNumber:string) {
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)return {error:"Authentication required."};
- if(!/^\\d{10}$/.test(accountNumber))return {error:"Enter a valid 10-digit Nexora account number."};
+ if(!/^\d{10}$/.test(accountNumber))return {error:"Enter a valid 10-digit Nexora account number."};
  const {data,error}=await supabase.rpc("lookup_internal_recipient",{p_account_number:accountNumber});
  if(error)return {error:error.message};
  const row=Array.isArray(data)?data[0]:data;
