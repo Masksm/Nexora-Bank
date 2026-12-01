@@ -206,3 +206,20 @@ export async function switchPrimaryCurrency(formData: FormData) {
   }
   return { success: true, reference: result.reference, currency: result.destination_currency };
 }
+
+export async function consolidateCustomerAccounts(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "Your session has expired. Sign in again." };
+  const primaryAccountId = String(formData.get("primary_account_id") || "");
+  const pin = String(formData.get("pin") || "");
+  let quoteIds: Record<string, string>;
+  try { quoteIds = JSON.parse(String(formData.get("quote_ids") || "{}")); } catch { return { success: false, error: "Invalid exchange quotes. Prepare again." }; }
+  if (!/^[0-9a-f-]{36}$/i.test(primaryAccountId) || !/^\d{6}$/.test(pin) || !quoteIds || typeof quoteIds !== "object" || Array.isArray(quoteIds)) return { success: false, error: "Choose a primary account and enter your six-digit transaction PIN." };
+  const { data, error } = await supabase.rpc("consolidate_customer_checking_accounts", { p_primary_account_id: primaryAccountId, p_quote_ids: quoteIds, p_pin: pin });
+  if (error) return { success: false, error: error.message };
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result) return { success: false, error: "Account consolidation could not be completed." };
+  for (const path of ["/dashboard", "/dashboard/accounts", "/dashboard/transactions", "/dashboard/analytics", "/dashboard/cards", "/dashboard/transfers"]) revalidatePath(path);
+  return { success: true, accountNumber: result.primary_account_number, currency: result.primary_currency, closedAccounts: result.closed_accounts };
+}
