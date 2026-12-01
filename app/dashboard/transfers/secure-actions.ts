@@ -12,12 +12,14 @@ function parseTransfer(formData: FormData) {
  const amountText=String(formData.get("amount")||"");
  const description=String(formData.get("description")||"").trim().slice(0,160);
  const pin=String(formData.get("pin")||"").trim();
+ const quoteId=String(formData.get("quote_id")||"").trim();
  if(!accountId||!/^\d{10}$/.test(recipient)||!/^\d+(\.\d{1,2})?$/.test(amountText)||!/^\d{6}$/.test(pin)) {
   return {error:"Check the account number, amount and transaction PIN."};
  }
  const amountMinor=Math.round(Number(amountText)*100);
  if(!Number.isSafeInteger(amountMinor)||amountMinor<=0) return {error:"Enter a valid amount."};
- return {accountId,recipient,amountMinor,description,pin};
+ if(quoteId&&!/^[0-9a-f-]{36}$/i.test(quoteId)) return {error:"The exchange quote is invalid. Request a fresh quote."};
+ return {accountId,recipient,amountMinor,description,pin,quoteId:quoteId||null};
 }
 
 async function pinFailureMessage(supabase:ServerSupabaseClient,status:string) {
@@ -42,10 +44,10 @@ export async function submitTransferWithPin(formData:FormData) {
  if(!user) redirect("/login");
  const parsed=parseTransfer(formData);
  if("error" in parsed) return {error:parsed.error};
- const {accountId,recipient,amountMinor,description,pin}=parsed;
- const {data,error}=await supabase.rpc("transfer_funds_with_pin",{
+ const {accountId,recipient,amountMinor,description,pin,quoteId}=parsed;
+ const {data,error}=await supabase.rpc("transfer_funds_with_pin_fx",{
   p_from_account_id:accountId,p_recipient_account_number:recipient,p_amount_minor:amountMinor,
-  p_description:description||null,p_idempotency_key:randomUUID(),p_pin:pin,
+  p_description:description||null,p_idempotency_key:randomUUID(),p_pin:pin,p_quote_id:quoteId,
  });
  const result=Array.isArray(data)?data[0]:data;
  if(error) {
