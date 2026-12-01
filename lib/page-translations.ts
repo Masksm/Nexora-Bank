@@ -808,6 +808,39 @@ const transactionLabelTranslations: Record<SupportedLocale, Record<string,string
   }
 };
 
+Object.assign(transactionLabelTranslations.es, {
+  "international transfer":"Transferencia internacional",
+  "international transfer to":"Transferencia internacional a",
+  "nigeria transfer":"Transferencia nacional de Nigeria",
+  "nigeria transfer to":"Transferencia nacional a",
+  "nigeria bank transfer":"Transferencia bancaria nacional",
+  "bank transfer":"Transferencia bancaria"
+});
+Object.assign(transactionLabelTranslations.fr, {
+  "international transfer":"Virement international",
+  "international transfer to":"Virement international vers",
+  "nigeria transfer":"Virement national au Nigeria",
+  "nigeria transfer to":"Virement national vers",
+  "nigeria bank transfer":"Virement bancaire national",
+  "bank transfer":"Virement bancaire"
+});
+Object.assign(transactionLabelTranslations.pt, {
+  "international transfer":"Transferência internacional",
+  "international transfer to":"Transferência internacional para",
+  "nigeria transfer":"Transferência nacional da Nigéria",
+  "nigeria transfer to":"Transferência nacional para",
+  "nigeria bank transfer":"Transferência bancária nacional",
+  "bank transfer":"Transferência bancária"
+});
+Object.assign(transactionLabelTranslations.de, {
+  "international transfer":"Internationale Überweisung",
+  "international transfer to":"Internationale Überweisung an",
+  "nigeria transfer":"Inländische Überweisung in Nigeria",
+  "nigeria transfer to":"Inländische Überweisung an",
+  "nigeria bank transfer":"Nationale Banküberweisung",
+  "bank transfer":"Banküberweisung"
+});
+
 const interfaceLabelTranslations: Record<SupportedLocale, Record<string,string>> = {
  en: {},
  es: {
@@ -887,19 +920,21 @@ export function pageText(locale: SupportedLocale, value: string): string {
   const normalizedLabel = value.trim().toLocaleLowerCase("en");
   const transactionLabel = transactionLabelTranslations[locale]?.[normalizedLabel];
   if (transactionLabel) return transactionLabel;
-  const transferPrefix = normalizedLabel.startsWith("transfer to ")
-    ? "to"
-    : normalizedLabel.startsWith("transfer from ")
-      ? "from"
-      : null;
-  if (transferPrefix && locale !== "en") {
-    const remainder = value.trim().slice(transferPrefix === "to" ? 11 : 14);
-    const translatedRemainder = transactionLabelTranslations[locale]?.[remainder.toLocaleLowerCase("en")]
-      ?? (["nexora payment","nezura payment"].includes(remainder.toLocaleLowerCase("en"))
-        ? ({es:"pago Nexora",fr:"paiement Nexora",pt:"pagamento Nexora",de:"Nexora-Zahlung"} as const)[locale]
-        : remainder);
-    const prefix = ({es:{to:"Transferencia a ",from:"Transferencia desde "},fr:{to:"Virement vers ",from:"Virement depuis "},pt:{to:"Transferência para ",from:"Transferência de "},de:{to:"Überweisung an ",from:"Überweisung von "}} as const)[locale][transferPrefix];
-    return prefix + translatedRemainder;
+  const dynamicPrefixes: Array<{ prefix: string; key: string }> = [
+    { prefix: "international transfer to ", key: "international transfer to" },
+    { prefix: "nigeria transfer to ", key: "nigeria transfer to" },
+    { prefix: "nigerian transfer to ", key: "nigeria transfer to" },
+    { prefix: "transfer to ", key: "transfer to" },
+    { prefix: "transfer from ", key: "transfer from" }
+  ];
+  if (locale !== "en") {
+    const dynamicPrefix = dynamicPrefixes.find((item) => normalizedLabel.startsWith(item.prefix));
+    if (dynamicPrefix) {
+      const remainder = value.trim().slice(dynamicPrefix.prefix.length);
+      const translatedPrefix = transactionLabelTranslations[locale]?.[dynamicPrefix.key]
+        ?? ({es: dynamicPrefix.key === "transfer from" ? "Transferencia desde" : "Transferencia a", fr: dynamicPrefix.key === "transfer from" ? "Virement depuis" : "Virement vers", pt: dynamicPrefix.key === "transfer from" ? "Transferência de" : "Transferência para", de: dynamicPrefix.key === "transfer from" ? "Überweisung von" : "Überweisung an"} as const)[locale];
+      return translatedPrefix + " " + remainder;
+    }
   }
   const interfaceLabel = interfaceLabelTranslations[locale]?.[value.trim().toLocaleLowerCase("en")];
   if (interfaceLabel) return interfaceLabel;
