@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import PrintButton from "../../print-button";
 import { CopyButton } from "../../copy-button";
 import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
-import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -95,11 +94,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const creditEntry = displayEntries.find(entry => Number(entry.amount_minor) > 0);
   const receiptCurrency = (debitEntry ?? creditEntry ?? displayEntries[0])?.currency ?? currentCurrency;
   const incoming = !debitEntry && Boolean(creditEntry);
-  const total = debitEntry
-    ? Math.abs(Number(debitEntry.amount_minor))
-    : (metadata?.cross_currency_internal || metadata?.account_currency_switch || metadata?.account_consolidation) && metadata.destination_currency !== metadata.source_currency
-      ? Number(metadata.destination_amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)))
-      : Math.abs(Number(creditEntry?.amount_minor ?? metadata?.amount_minor ?? 0));
+  const total = Math.abs(Number((debitEntry ?? creditEntry)?.amount_minor ?? metadata?.amount_minor ?? 0));
   const review = metadata?.review_required === true;
   const statusLabel = metadata?.review_decision === "reject" ? t("Declined") : metadata?.review_decision === "approve" ? t("Approved") : review || transaction.status === "pending" ? t("Pending") : t(transaction.status.replaceAll("_", " "));
 
