@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
+import { resolveLocale } from "@/lib/locale";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,6 +52,10 @@ export async function updateProfile(formData: FormData) {
   }).eq("user_id", user.id);
 
   if (error) redirect("/dashboard/settings?error=Unable%20to%20save%20your%20profile%20details.");
+  const requestHeaders = await headers();
+  const locale = resolveLocale(preferredLanguage, requestHeaders.get("accept-language"), countryCode);
+  const cookieStore = await cookies();
+  cookieStore.set("nexora_locale", locale, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/settings");
   redirect("/dashboard/settings?success=1");
