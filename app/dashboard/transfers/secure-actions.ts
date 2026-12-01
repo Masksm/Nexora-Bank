@@ -57,7 +57,7 @@ export async function submitTransferWithPin(formData:FormData) {
  if(result?.status==="pin_invalid"||result?.status==="pin_locked") return {error:await pinFailureMessage(supabase,result.status)};
  await finishTransferViews();
  if(result?.status==="review"&&result?.transaction_id&&result?.reference) {
-  return {status:"submitted",transactionId:String(result.transaction_id),reference:String(result.reference)};
+  return {status:"submitted",transactionId:String(result.transaction_id),reference:String(result.reference),destinationAmountMinor:Number(result.destination_amount_minor??amountMinor),destinationCurrency:String(result.destination_currency??result.currency??""),exchangeRate:Number(result.exchange_rate??1),recipientName:String(result.recipient_name??"")};
  }
  return {status:"completed",reference:String(result?.reference??"")};
 }
