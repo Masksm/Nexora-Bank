@@ -122,6 +122,10 @@ export default async function DashboardPage() {
       }
     }
   }
+  for (const request of externalRequests ?? []) {
+    const converted = convertAccountAmountToCurrentCurrency(-Math.abs(Number(request.amount_minor)), request.currency, request.created_at, currencyHistory ?? []);
+    if (!primary || converted.currency === primary.currency) entryByTransaction.set(request.id, converted);
+  }
   const recentTransactions = customerTransactions.slice(0, 5);
   const postedIds = new Set(customerTransactions.filter(transaction => transaction.status === "posted").map(transaction => transaction.id));
   const monthStart = new Date();
