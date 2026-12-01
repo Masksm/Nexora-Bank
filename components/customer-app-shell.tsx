@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { SupportedLocale } from "@/lib/locale";
+import { pageText } from "@/lib/page-translations";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FloatingSupportButton } from "@/components/floating-support-button";
@@ -38,9 +40,11 @@ function isActive(pathname: string, href: string) {
   return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }
 
-export function CustomerAppShell({ children }: { children: ReactNode }) {
+export function CustomerAppShell({ children, locale }: { children: ReactNode; locale: SupportedLocale }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = (value: string) => pageText(locale, value);
+  useEffect(() => { setMenuOpen(false); }, [pathname, locale]);
 
   const navLink = (item: NavItem, compact = false) => {
     const Icon = item.icon;
@@ -54,7 +58,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
         aria-current={active ? "page" : undefined}
       >
         <Icon size={compact ? 20 : 18} strokeWidth={active ? 2.4 : 1.9} />
-        <span>{item.label}</span>
+        <span>{t(item.label)}</span>
         {compact && <ChevronRight size={15} className="nexora-nav-chevron" />}
       </Link>
     );
@@ -67,17 +71,17 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
           <span className="nexora-brand-mark">N</span>
           <span>NEXORA <b>BANK</b></span>
         </Link>
-        <div className="nexora-rail-caption">YOUR BANK</div>
+        <div className="nexora-rail-caption">{t("YOUR BANK")}</div>
         <nav className="nexora-rail-links" aria-label="Customer navigation">
           {primary.map((item) => navLink(item))}
         </nav>
-        <div className="nexora-rail-caption nexora-rail-more-caption">MORE SERVICES</div>
+        <div className="nexora-rail-caption nexora-rail-more-caption">{t("MORE SERVICES")}</div>
         <nav className="nexora-rail-links">
           {more.map((item) => navLink(item))}
         </nav>
         <div className="nexora-rail-foot">
           <span className="nexora-secure-dot" />
-          <span>Protected Nexora session</span>
+          <span>{t("Protected Nexora session")}</span>
         </div>
       </aside>
 
@@ -99,7 +103,7 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
 
         <div className="nexora-page-content">{children}</div>
 
-        <nav className="nexora-bottom-nav" aria-label="Main navigation">
+        <nav className="nexora-bottom-nav" aria-label={t("Main navigation")}>
           {primary.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
@@ -110,9 +114,9 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <button type="button" onClick={() => setMenuOpen(true)} aria-label="More navigation options" aria-expanded={menuOpen}>
+          <button type="button" onClick={() => setMenuOpen(true)} aria-label={t("More navigation options")} aria-expanded={menuOpen}>
             <span className="nexora-bottom-icon"><Menu size={20} /></span>
-            <span>More</span>
+            <span>{t("More")}</span>
           </button>
         </nav>
         <FloatingSupportButton />
@@ -122,12 +126,12 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
         <div className="nexora-menu-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
           <section className="nexora-menu-sheet" role="dialog" aria-modal="true" aria-labelledby="nexora-menu-title">
             <div className="nexora-menu-heading">
-              <div><span>EXPLORE NEXORA</span><h2 id="nexora-menu-title">More services</h2></div>
-              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
+              <div><span>{t("EXPLORE NEXORA")}</span><h2 id="nexora-menu-title">{t("More services")}</h2></div>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label={t("Close menu")}><X size={20} /></button>
             </div>
             <div className="nexora-menu-grid">{more.map((item) => navLink(item, true))}</div>
             <Link href="/dashboard/settings" onClick={() => setMenuOpen(false)} className="nexora-menu-settings">
-              <Settings2 size={17} /> Account preferences <ChevronRight size={15} />
+              <Settings2 size={17} /> {t("Account preferences")} <ChevronRight size={15} />
             </Link>
           </section>
         </div>
