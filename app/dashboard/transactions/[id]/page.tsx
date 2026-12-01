@@ -44,6 +44,13 @@ export default async function TransactionReceiptPage({ params }: Props) {
       .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason,bank_name,account_number,destination_country")
       .eq("id", id).eq("user_id", user.id).maybeSingle();
     if (!request) notFound();
+    const { data: requestCurrencyHistory } = primary
+      ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.id })
+      : { data: [] };
+    const convertedRequest = convertAccountAmountToCurrentCurrency(
+      Number(request.amount_minor), request.currency, request.created_at, requestCurrencyHistory ?? [],
+    );
+    if (convertedRequest.currency !== currentCurrency) notFound();
     const pending = request.status === "pending";
     const declined = request.status === "rejected";
     const status = pending ? t("Pending") : declined ? t("Declined") : t("Approved");
@@ -54,7 +61,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
         <div className="receipt-brandline"><span className="receipt-brandmark">N</span><div><strong>NEXORA BANK</strong><small>{t("OFFICIAL TRANSACTION RECEIPT")}</small></div><span className="receipt-secure"><ShieldCheck size={14}/> {t("SECURE RECORD")}</span></div>
         <div className={"receipt-hero " + (pending ? "is-pending" : declined ? "is-declined" : "is-approved")}>
           <div className="receipt-hero-top"><span className="receipt-status-icon">{pending ? <Clock3 size={21}/> : declined ? <CircleX size={21}/> : <CheckCircle2 size={21}/>}</span><span className="receipt-status-pill">{status}</span></div>
-          <span className="receipt-hero-label">{t("INTERNATIONAL TRANSFER")}</span><strong className="receipt-hero-amount">{money(Number(request.amount_minor),request.currency,locale)}</strong>
+          <span className="receipt-hero-label">{t("INTERNATIONAL TRANSFER")}</span><strong className="receipt-hero-amount">{money(convertedRequest.amount_minor,currentCurrency,locale)}</strong>
           <span className="receipt-hero-caption">{pending ? t("Awaiting administrator review") : declined ? t("This transfer request was declined") : t("Transfer request approved")}</span>
           <div className="receipt-hero-meta"><span><CalendarDays size={14}/> {new Date(request.created_at).toLocaleString(locale,{dateStyle:"medium",timeStyle:"short"})}</span><span><ArrowUpRight size={14}/> {t("To")} {request.beneficiary_name}</span></div>
         </div>
@@ -63,7 +70,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
           <div className="receipt-detail-grid"><div><span>{t("BENEFICIARY")}</span><strong>{request.beneficiary_name}</strong></div><div><span>{t("BANK")}</span><strong>{request.bank_name}</strong></div><div><span>{t("DESTINATION COUNTRY")}</span><strong>{request.destination_country}</strong></div><div><span>{t("ACCOUNT NUMBER")}</span><strong>•••• •••• {String(request.account_number ?? "").slice(-4)}</strong></div></div>
         </section>
         <section className="receipt-section"><div className="receipt-section-heading"><span>02</span><div><strong>{t("Transaction information")}</strong><small>{t("Identifiers and processing details")}</small></div></div>
-          <div className="receipt-detail-grid"><div className="receipt-reference-field"><span>{t("REFERENCE NUMBER")}</span><strong>{request.reference}</strong><CopyButton value={request.reference} locale={locale}/></div><div><span>{t("REQUEST ID")}</span><strong className="receipt-mono">{request.id}</strong></div><div><span>{t("AMOUNT")}</span><strong>{money(Number(request.amount_minor),request.currency,locale)}</strong></div><div><span>{t("CURRENCY")}</span><strong>{request.currency}</strong></div><div><span>{t("SUBMITTED")}</span><strong>{new Date(request.created_at).toLocaleString(locale)}</strong></div><div><span>{t("CURRENT STATUS")}</span><strong>{status}</strong></div>
+          <div className="receipt-detail-grid"><div className="receipt-reference-field"><span>{t("REFERENCE NUMBER")}</span><strong>{request.reference}</strong><CopyButton value={request.reference} locale={locale}/></div><div><span>{t("REQUEST ID")}</span><strong className="receipt-mono">{request.id}</strong></div><div><span>{t("AMOUNT")}</span><strong>{money(Number(request.amount_minor),request.currency,locale)}</strong></div><div><span>{t("CURRENCY")}</span><strong>{currentCurrency}</strong></div><div><span>{t("SUBMITTED")}</span><strong>{new Date(request.created_at).toLocaleString(locale)}</strong></div><div><span>{t("CURRENT STATUS")}</span><strong>{status}</strong></div>
           {declined && request.admin_reason && <div className="receipt-reason"><span>ADMINISTRATOR&apos;S REASON</span><strong>{request.admin_reason}</strong></div>}</div>
         </section>
         <section className="receipt-section receipt-progress-section"><div className="receipt-section-heading"><span>03</span><div><strong>{t("Processing timeline")}</strong><small>{t("Current progress of this request")}</small></div></div>
