@@ -5,7 +5,9 @@ import { ArrowLeft, FileText } from "lucide-react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import { createClient } from "@/lib/supabase/server";
-import PrintButton from "../print-button";\nimport { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
+import PrintButton from "../print-button";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
@@ -26,8 +28,16 @@ export default async function StatementsPage({searchParams}:Props){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)redirect("/login");
-  const {data:accounts,error:accountError}=await supabase.from("bank_accounts").select("id,account_number,account_name,nickname,currency").eq("user_id",user.id).eq("currency","USD");
-  const ids=(accounts??[]).map(a=>a.id);
+  const [{data:accounts,error:accountError},{data:profile}]=await Promise.all([
+    supabase.from("bank_accounts").select("id,account_number,account_name,nickname,currency,status,account_type").eq("user_id",user.id).eq("is_internal",false),
+    supabase.from("profiles").select("dashboard_account_id").eq("user_id",user.id).maybeSingle(),
+  ]);
+  const active=(accounts??[]).filter(a=>a.status==="active");
+  const checking=active.filter(a=>a.account_type==="checking");
+  const primary=checking.find(a=>a.id===profile?.dashboard_account_id)??checking[0]??active[0]??null;
+  const ids=primary?[primary.id]:[];
+  const currentCurrency=String(primary?.currency||"USD").trim().toUpperCase();
+  const {data:currencyHistory,error:historyError}=primary?await supabase.rpc("get_my_account_currency_history",{p_account_id:primary.id}):{data:[],error:null};
   const entries:Array<{transaction_id:string;account_id:string;amount_minor:number;currency:string;created_at:string}>=[];
   let failed=Boolean(accountError||historyError||invalidRange);
   if(ids.length&&!failed){
