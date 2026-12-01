@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Download, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import TransactionHistory from "./transaction-history";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function TransactionsPage() {
   // Read the ledger in pages. Supabase's default response cap must never silently
   // turn a customer's older history into missing records.
   const allEntries: Array<{ transaction_id: string; account_id: string; amount_minor: number; currency: string; created_at: string }> = [];
-  let entriesError: unknown = accountError;
+  let entriesError: unknown = accountError || currencyHistoryError;
   if (!accountError && accountIds.length) {
     const pageSize = 1000;
     for (let offset = 0; ; offset += pageSize) {
@@ -100,7 +101,7 @@ export default async function TransactionsPage() {
       status: request.status === "pending" ? "pending" : "declined",
       description: "International transfer to " + request.beneficiary_name,
       created_at: request.created_at, review_required: request.status === "pending", review_decision: null,
-      amount_minor: -Math.abs(Number(request.amount_minor)), currency: request.currency,
+      ...(() => { const converted = convertAccountAmountToCurrentCurrency(-Math.abs(Number(request.amount_minor)), request.currency, request.created_at, currencyHistory ?? []); return { amount_minor: converted.currency === currentCurrency ? converted.amount_minor : -Math.abs(Number(request.amount_minor)), currency: currentCurrency }; })(),
     });
   }
   history.sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
