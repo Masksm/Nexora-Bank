@@ -5,6 +5,7 @@ import { pageText } from "@/lib/page-translations";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Wallet } from "lucide-react";
 import { CopyButton } from "../copy-button";
+import { PrimaryCurrencySwitcher } from "./primary-currency-switcher";
 import { updateAccountNickname, setDashboardAccount } from "../actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -55,6 +56,7 @@ export default async function AccountsPage({ searchParams }: Props) {
               <div className="account-number-line"><div><span>{t("ACCOUNT NUMBER")}</span><strong>{account.account_number}</strong></div><CopyButton value={account.account_number} locale={locale}/></div>
               <form action={updateAccountNickname} className="account-nickname-form"><input type="hidden" name="account_id" value={account.account_id}/><label>{t("Account nickname")}<input name="nickname" defaultValue={account.nickname || ""} maxLength={40} minLength={2} placeholder={account.account_name}/></label><button type="submit">{t("Save name")}</button></form>
               <div className="account-detail-foot"><span>{account.currency} · {account.account_type}</span><Link href="/dashboard/transfers">{t("Make a transfer")} <ArrowUpRight size={14}/></Link></div>
+              {account.status === "active" && <PrimaryCurrencySwitcher accountId={account.account_id} currency={account.currency} balanceMinor={Number(account.balance_minor)} locale={locale}/>}
               {account.status === "active" && <form action={setDashboardAccount} className="account-overview-choice">
                 <input type="hidden" name="account_id" value={account.account_id}/>
                 <span>{selectedOverviewAccountId === account.account_id ? t("Shown on your overview") : t("Choose this account for your overview")}</span>
