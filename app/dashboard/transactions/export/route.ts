@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";\nimport { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 function csvCell(value: string | number | boolean | null | undefined) {
   const text = String(value ?? "");
