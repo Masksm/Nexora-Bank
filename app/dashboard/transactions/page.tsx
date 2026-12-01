@@ -107,12 +107,14 @@ export default async function TransactionsPage() {
       };
     });
   for (const request of externalRequests ?? []) {
+    const converted = convertAccountAmountToCurrentCurrency(-Math.abs(Number(request.amount_minor)), request.currency, request.created_at, currencyHistory ?? []);
+    if (converted.currency !== currentCurrency) continue;
     history.push({
       id: request.id, reference: request.reference, transaction_type: "international_transfer",
       status: request.status === "pending" ? "pending" : "declined",
       description: "International transfer to " + request.beneficiary_name,
       created_at: request.created_at, review_required: request.status === "pending", review_decision: null,
-      ...(() => { const converted = convertAccountAmountToCurrentCurrency(-Math.abs(Number(request.amount_minor)), request.currency, request.created_at, currencyHistory ?? []); return { amount_minor: converted.currency === currentCurrency ? converted.amount_minor : -Math.abs(Number(request.amount_minor)), currency: currentCurrency }; })(),
+      amount_minor: converted.amount_minor, currency: currentCurrency,
     });
   }
   history.sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
