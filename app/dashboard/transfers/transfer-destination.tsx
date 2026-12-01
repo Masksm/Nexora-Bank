@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import { ArrowUpRight,Globe2,Landmark,ShieldCheck,Wallet,PlusCircle,UserRound,CheckCircle2 } from "lucide-react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
-import { getInternalTransferStatus,submitTransferWithPin } from "./secure-actions";
+import { getInternalTransferStatus,submitTransferWithPin,lookupInternalRecipient } from "./secure-actions";
 import { getExternalTransferStatus,submitExternalTransferRequest } from "./international-actions";
 import { addBeneficiary } from "../beneficiaries/actions";
 import { bankDirectory } from "@/lib/bank-directory";
@@ -31,11 +31,15 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
  const [iban,setIban]=useState("");
  const [bic,setBic]=useState("");
  const [amount,setAmount]=useState("");
+ const [internalRecipientNumber,setInternalRecipientNumber]=useState("");
+ const [recipientLookup,setRecipientLookup]=useState<{accountName:string;currency:string}|null>(null);
+ const [recipientLookupBusy,setRecipientLookupBusy]=useState(false);
+ const [fxQuote,setFxQuote]=useState<{quoteId:string;rate:number;expiresAt:string}|null>(null);
  const [verification,setVerification]=useState("");
  const [reviewed,setReviewed]=useState(false);
  const [transferBusy,setTransferBusy]=useState(false);
  const [transferMessage,setTransferMessage]=useState("");
- const [internalReview,setInternalReview]=useState<{transactionId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;submittedAt:string}|null>(null);
+ const [internalReview,setInternalReview]=useState<{transactionId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;submittedAt:string;sourceCurrency:string;destinationAmountMinor:number;destinationCurrency:string;exchangeRate:number;recipientName:string}|null>(null);
  const [externalBusy,setExternalBusy]=useState(false);
  const [externalMessage,setExternalMessage]=useState("");
  const [externalReview,setExternalReview]=useState<{requestId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;bank:string;country:string;submittedAt:string}|null>(null);
@@ -123,6 +127,26 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
    setExternalBusy(false);
   }
  }
+ async function handleInternalRecipientLookup(){
+  if(recipientLookupBusy)return;
+  setRecipientLookupBusy(true);setTransferMessage("");setRecipientLookup(null);setFxQuote(null);
+  try{
+   const found=await lookupInternalRecipient(internalRecipientNumber);
+   if(found?.error){setTransferMessage(found.error);return;}
+   if(!found?.accountName||!found.currency){setTransferMessage("Recipient account could not be verified.");return;}
+   setRecipientLookup({accountName:found.accountName,currency:found.currency});
+   const sourceCurrency=active.find(a=>a.account_id===sourceId)?.currency??"";
+   if(sourceCurrency!==found.currency){
+    const response=await fetch("/api/fx/quote",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({base:sourceCurrency,quote:found.currency})});
+    const payload=await response.json();
+    const quoteId=String(payload.quoteId??payload.quote_id??payload.id??"");
+    const rate=Number(payload.rate);
+    if(!response.ok||!quoteId||!Number.isFinite(rate)||rate<=0)throw new Error(payload.error||"A live exchange quote could not be created. Try again.");
+    setFxQuote({quoteId,rate,expiresAt:String(payload.expiresAt??payload.expires_at??"")});
+   }
+  }catch(error){setTransferMessage(error instanceof Error?error.message:"Recipient verification failed.");}
+  finally{setRecipientLookupBusy(false);}
+ }
  async function handleInternalTransferSubmit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(transferBusy)return;
@@ -131,7 +155,7 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
    const formData=new FormData(event.currentTarget);
    const result=await submitTransferWithPin(formData);
    if(result?.status==="submitted"&&result.transactionId&&result.reference){
-    setInternalReview({transactionId:result.transactionId,reference:result.reference,status:"pending",reason:null,amount:String(formData.get("amount")||"0"),recipient:String(formData.get("recipient")||""),submittedAt:new Date().toLocaleString()});
+    setInternalReview({transactionId:result.transactionId,reference:result.reference,status:"pending",reason:null,amount:String(formData.get("amount")||"0"),recipient:String(formData.get("recipient")||""),submittedAt:new Date().toLocaleString(),sourceCurrency:active.find(a=>a.account_id===sourceId)?.currency??"USD",destinationAmountMinor:Number(result.destinationAmountMinor??0),destinationCurrency:String(result.destinationCurrency??""),exchangeRate:Number(result.exchangeRate??1),recipientName:String(result.recipientName??recipientLookup?.accountName??"")});
    }else if(result?.error)setTransferMessage(result.error);
   }catch(error){
    setTransferMessage(error instanceof Error?error.message:"The transfer could not be submitted.");
@@ -154,12 +178,12 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
   </div>
   {mode==="internal" ? (<><div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("NEW PAYMENT")}</span><h2>{t("Transfer details")}</h2></div></div>{active.length?<form onSubmit={handleInternalTransferSubmit} className="transfer-form">
    <label>{t("Pay from")}<select name="account_id" value={sourceId} onChange={e=>setSourceId(e.target.value)} required>{active.map(a=><option key={a.account_id} value={a.account_id}>{a.account_name} · {a.account_number} · {money(Number(a.balance_minor),locale,a.currency)}</option>)}</select></label>
-   <label>{t("Recipient account number")}<input name="recipient" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder={t("10-digit Nexora account number")} required/></label>
-   <label>{t("Amount")} ({active.find(a=>a.account_id===sourceId)?.currency??active[0]?.currency??"USD"})<input name="amount" type="number" min="0.01" step="0.01" placeholder={t("250.00")} required/></label>
+   <label>{t("Recipient account number")}<input name="recipient" value={internalRecipientNumber} onChange={e=>{setInternalRecipientNumber(e.target.value.replace(/\\D/g,"").slice(0,10));setRecipientLookup(null);setFxQuote(null);}} inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder={t("10-digit Nexora account number")} required/></label>\n   <button type="button" className="secondary-action" onClick={handleInternalRecipientLookup} disabled={recipientLookupBusy||!/^\\d{10}$/.test(internalRecipientNumber)}>{recipientLookupBusy?"Checking…":"Verify recipient and exchange rate"}</button>\n   {recipientLookup&&<div className="recipient-name-preview"><span><UserRound size={16}/>{t("Verified Nexora recipient")}</span><strong>{recipientLookup.accountName} · {recipientLookup.currency}</strong></div>}\n   {fxQuote&&recipientLookup&&<div className="recipient-name-preview"><span>{t("Live exchange rate")}</span><strong>1 {active.find(a=>a.account_id===sourceId)?.currency} = {fxQuote.rate.toLocaleString(undefined,{maximumFractionDigits:6})} {recipientLookup.currency}</strong><small>{t("No additional conversion fee. Rate locked when submitted.")}</small></div>}
+   <label>{t("Amount")} ({active.find(a=>a.account_id===sourceId)?.currency??active[0]?.currency??"USD"})<input name="amount" type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder={t("250.00")} required/></label>\n   {fxQuote&&recipientLookup&&Number(amount)>0&&<div className="recipient-name-preview"><span>{t("Recipient receives")}</span><strong>{money(Math.round(Number(amount)*100*fxQuote.rate),locale,recipientLookup.currency)}</strong></div>}\n   <input type="hidden" name="quote_id" value={fxQuote?.quoteId??""}/>
    <label>{t("Description (optional)")}<input name="description" maxLength={160} placeholder={t("What is this transfer for?")}/></label>
    <label>Transaction PIN<input name="pin" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" required/></label>
    {transferMessage&&<p className="form-hint" role="status">{transferMessage}</p>}
-   <button type="submit" disabled={transferBusy}>{transferBusy?"Processing…":t("Review and send transfer")} <ArrowUpRight size={15}/></button>
+   <button type="submit" disabled={transferBusy||!recipientLookup||(recipientLookup.currency!==(active.find(a=>a.account_id===sourceId)?.currency??"")&&!fxQuote)}>{transferBusy?"Processing…":t("Review and send transfer")} <ArrowUpRight size={15}/></button>
 
   </form>:<div className="workspace-alert">{t("You need an active Nexora account before sending an internal transfer.")}</div>}</>) : (<div className="international-transfer-content">
    <div className="international-transfer-heading"><span className="international-transfer-icon"><Globe2 size={22}/></span><div><span className="workspace-kicker">{t("GLOBAL PAYMENTS")}</span><h2>{t("International bank transfer")}</h2><p>{t("Enter recipient bank details manually or choose a saved beneficiary. Saving a new recipient is optional.")}</p></div></div>
@@ -208,7 +232,7 @@ export function TransferDestination({accounts,beneficiaries,locale}:{accounts:Ac
   </div>)}
   {internalReview&&<div className="external-review-overlay" role="dialog" aria-modal="true" aria-labelledby="internal-review-title">
    <div className="external-review-modal">
-    {internalReview.status==="pending"?<div className="external-review-loader" role="status" aria-live="polite"><span className="external-review-spinner"/><h2 id="internal-review-title">{t("Transfer processing")}</h2><p>{t("Your Nexora transfer is being reviewed. This screen updates automatically when the administrator makes a decision.")}</p></div>:internalReview.status==="approved"?<div className="external-review-result"><span className="external-review-result-icon approved"><CheckCircle2 size={26}/></span><h2 id="internal-review-title">{t("Transfer approved")}</h2><p>{t("Your internal transfer has been posted to both Nexora accounts.")}</p><div className="external-transfer-slip"><div><small>{t("STATUS")}</small><strong className="slip-approved">{t("APPROVED")}</strong></div><div><small>{t("AMOUNT")}</small><strong>{money(Math.round(Number(internalReview.amount)*100),locale,active.find(a=>a.account_id===sourceId)?.currency??"USD")}</strong></div><div><small>{t("RECIPIENT ACCOUNT")}</small><strong>{internalReview.recipient}</strong></div><div><small>{t("DATE")}</small><strong>{internalReview.submittedAt}</strong></div></div><button type="button" onClick={()=>{setInternalReview(null);router.refresh();}}>{t("Close")}</button></div>:<div className="external-review-result"><span className="external-review-result-icon declined"><ShieldCheck size={26}/></span><h2 id="internal-review-title">{t("Transfer declined")}</h2><p>{t("Your internal transfer was not approved. No funds were moved.")}</p><div className="external-transfer-slip"><div><small>{t("STATUS")}</small><strong className="slip-rejected">{t("DECLINED")}</strong></div><div><small>{t("AMOUNT")}</small><strong>{money(Math.round(Number(internalReview.amount)*100),locale,active.find(a=>a.account_id===sourceId)?.currency??"USD")}</strong></div><div><small>{t("RECIPIENT ACCOUNT")}</small><strong>{internalReview.recipient}</strong></div></div>{internalReview.reason?.trim()&&<div className="external-review-reason"><strong>{t("Reason")}</strong><span>{internalReview.reason.trim()}</span></div>}<button type="button" onClick={()=>{setInternalReview(null);router.refresh();}}>{t("Close")}</button></div>}
+    {internalReview.status==="pending"?<div className="external-review-loader" role="status" aria-live="polite"><span className="external-review-spinner"/><h2 id="internal-review-title">{t("Transfer processing")}</h2><p>{t("Your Nexora transfer is being reviewed. This screen updates automatically when the administrator makes a decision.")}</p></div>:internalReview.status==="approved"?<div className="external-review-result"><span className="external-review-result-icon approved"><CheckCircle2 size={26}/></span><h2 id="internal-review-title">{t("Transfer approved")}</h2><p>{t("Your internal transfer has been posted to both Nexora accounts.")}</p><div className="external-transfer-slip"><div><small>{t("STATUS")}</small><strong className="slip-approved">{t("APPROVED")}</strong></div><div><small>{t("AMOUNT")}</small><strong>{money(Math.round(Number(internalReview.amount)*100),locale,internalReview.sourceCurrency)}</strong></div><div><small>{t("RECIPIENT ACCOUNT")}</small><strong>{internalReview.recipientName||internalReview.recipient}</strong></div>{internalReview.destinationCurrency&&internalReview.destinationCurrency!==internalReview.sourceCurrency&&<><div><small>{t("RECIPIENT RECEIVES")}</small><strong>{money(internalReview.destinationAmountMinor,locale,internalReview.destinationCurrency)}</strong></div><div><small>{t("EXCHANGE RATE")}</small><strong>1 {internalReview.sourceCurrency} = {internalReview.exchangeRate.toLocaleString(undefined,{maximumFractionDigits:6})} {internalReview.destinationCurrency}</strong></div></>}<div><small>{t("DATE")}</small><strong>{internalReview.submittedAt}</strong></div></div><button type="button" onClick={()=>{setInternalReview(null);router.refresh();}}>{t("Close")}</button></div>:<div className="external-review-result"><span className="external-review-result-icon declined"><ShieldCheck size={26}/></span><h2 id="internal-review-title">{t("Transfer declined")}</h2><p>{t("Your internal transfer was not approved. No funds were moved.")}</p><div className="external-transfer-slip"><div><small>{t("STATUS")}</small><strong className="slip-rejected">{t("DECLINED")}</strong></div><div><small>{t("AMOUNT")}</small><strong>{money(Math.round(Number(internalReview.amount)*100),locale,active.find(a=>a.account_id===sourceId)?.currency??"USD")}</strong></div><div><small>{t("RECIPIENT ACCOUNT")}</small><strong>{internalReview.recipientName||internalReview.recipient}</strong></div></div>{internalReview.reason?.trim()&&<div className="external-review-reason"><strong>{t("Reason")}</strong><span>{internalReview.reason.trim()}</span></div>}<button type="button" onClick={()=>{setInternalReview(null);router.refresh();}}>{t("Close")}</button></div>}
     <div className="external-review-reference">Reference: {internalReview.reference}</div>
    </div>
   </div>}
