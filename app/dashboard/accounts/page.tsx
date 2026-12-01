@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Wallet } from "lucide-react";
 import { CopyButton } from "../copy-button";
 import { PrimaryCurrencySwitcher } from "./primary-currency-switcher";
+import { AccountConsolidator } from "./account-consolidator";
 import { updateAccountNickname, setDashboardAccount } from "../actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,7 +30,8 @@ export default async function AccountsPage({ searchParams }: Props) {
     .eq("user_id", user.id), supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle()]);
 
   const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
-  const canSwitchPrimaryCurrency = activeAccounts.filter(account => account.account_type === "checking").length === 1;
+  const activeCheckingAccounts = activeAccounts.filter(account => account.account_type === "checking");
+  const canSwitchPrimaryCurrency = activeCheckingAccounts.length === 1;
   const selectedOverviewAccountId = activeAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : activeAccounts[0]?.account_id;
 
   const total = (accounts ?? []).filter(account => account.currency === "USD").reduce((sum, account) => sum + Number(account.balance_minor ?? 0), 0);
@@ -48,6 +50,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       {params.success && <div className="transfer-success">{params.success === "overview" ? t("Overview account updated.") : t("Account nickname updated.")}</div>}
       {error ? <div className="workspace-alert">{t("We couldn’t load your accounts. Please refresh and try again.")}</div> :
         (accounts ?? []).length === 0 ? <div className="workspace-empty"><Wallet size={25}/><h2>{t("No account yet")}</h2><p>{t("Your checking account will appear here after registration is completed.")}</p></div> :
+        {activeCheckingAccounts.length > 1 && <AccountConsolidator accounts={activeCheckingAccounts.map(account => ({ account_id: account.account_id, account_number: account.account_number, account_name: account.account_name, currency: account.currency, balance_minor: Number(account.balance_minor ?? 0) }))} primaryAccountId={selectedOverviewAccountId ?? activeCheckingAccounts[0].account_id} locale={locale}/>}
         <section className="account-list">
           {(accounts ?? []).map((account) => (
             <article className="account-detail-card" key={account.account_id}>
