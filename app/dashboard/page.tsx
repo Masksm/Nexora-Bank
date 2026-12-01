@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { setDashboardAccount } from "./actions";
 import { BalanceVisibility } from "@/components/balance-visibility";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function DashboardPage() {
   const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
   const primary = activeAccounts.find(account => account.account_id === profile?.dashboard_account_id) ?? activeAccounts[0] ?? null;
   const availableMinor = primary ? Number(primary.balance_minor ?? 0) : 0;
-  const accountIds = (accounts ?? []).map(account => account.account_id);
+  const accountIds = primary ? [primary.account_id] : [];
 
   // Load the complete account ledger in bounded pages. The dashboard's monthly
   // totals must not silently become inaccurate after the first 100 records.
@@ -100,7 +101,7 @@ export default async function DashboardPage() {
   for (const entry of entries ?? []) {
     const current = entryByTransaction.get(entry.transaction_id);
     if (!current || Math.abs(Number(entry.amount_minor)) > Math.abs(current.amount_minor)) {
-      entryByTransaction.set(entry.transaction_id, { amount_minor: Number(entry.amount_minor), currency: entry.currency });
+      entryByTransaction.set(entry.transaction_id, { amount_minor: converted.amount_minor, currency: converted.currency });
     }
   }
   for (const transaction of transactions) {
@@ -109,8 +110,13 @@ export default async function DashboardPage() {
       if (debit) entryByTransaction.set(transaction.id, { amount_minor: Number(debit.amount_minor), currency: debit.currency });
     }
   }
-  const recentTransactions = (transactions ?? []).slice(0, 5);
-  const postedIds = new Set((transactions ?? []).filter(transaction => transaction.status === "posted").map(transaction => transaction.id));
+  const { data: currencyHistory, error: currencyHistoryError } = primary
+    ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.account_id })
+    : { data: [], error: null };
+  const customerTransactions = (transactions ?? []).filter(transaction => !isNonCustomerActivity(transaction.transaction_type));
+  const customerTransactionIds = new Set(customerTransactions.map(transaction => transaction.id));
+  const recentTransactions = customerTransactions.slice(0, 5);
+  const postedIds = new Set(customerTransactions.filter(transaction => transaction.status === "posted").map(transaction => transaction.id));
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -118,7 +124,7 @@ export default async function DashboardPage() {
     postedIds.has(entry.transaction_id) && entry.currency === "USD" && new Date(entry.created_at) >= monthStart);
   const moneyIn = monthEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.amount_minor)), 0);
   const moneyOut = monthEntries.reduce((sum, entry) => sum + Math.max(0, -Number(entry.amount_minor)), 0);
-  const activityError = Boolean(entriesError || transactionsError || externalRequestsError);
+  const activityError = Boolean(entriesError || transactionsError || externalRequestsError || currencyHistoryError);
 
   return (
     <div className="dashboard-shell">
@@ -138,12 +144,12 @@ export default async function DashboardPage() {
           </article>
           <article className="summary-card">
             <div className="summary-label">{t("dashboard.moneyIn")} <ArrowDownLeft size={17}/></div>
-            <div className="summary-amount">{money(moneyIn, "USD", locale)}</div>
+            <div className="summary-amount">{money(moneyIn, primary?.currency ?? "USD", locale)}</div>
             <div className="summary-foot">{t("dashboard.postedCredits")}</div>
           </article>
           <article className="summary-card">
             <div className="summary-label">{t("dashboard.moneyOut")} <ArrowUpRight size={17}/></div>
-            <div className="summary-amount">{money(moneyOut, "USD", locale)}</div>
+            <div className="summary-amount">{money(moneyOut, primary?.currency ?? "USD", locale)}</div>
             <div className="summary-foot">{t("dashboard.postedDebits")}</div>
           </article>
         </section>
@@ -192,7 +198,7 @@ export default async function DashboardPage() {
                 return <Link href={`/dashboard/transactions/${transaction.id}`} className="dashboard-recent-row dashboard-recent-row-link" key={transaction.id}>
                   <span className={incoming ? "recent-transaction-icon incoming" : "recent-transaction-icon"}>{incoming ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span>
                   <div className="recent-transaction-description"><strong>{pt(transaction.description || transaction.transaction_type.replaceAll("_", " "))}</strong><span>{dateLabel(transaction.created_at, locale)} · Ref {transaction.reference}</span></div>
-                  <div className="recent-transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(amount, entry?.currency ?? metadata?.currency ?? "USD", locale)}</strong><span className={"transaction-status " + (review ? "review" : transaction.status)}>{pt(statusLabel)}</span></div>
+                  <div className="recent-transaction-amount"><strong className={incoming ? "positive" : ""}>{incoming ? "+" : "−"}{money(amount, entry?.currency ?? metadata?.currency ?? primary?.currency ?? "USD", locale)}</strong><span className={"transaction-status " + (review ? "review" : transaction.status)}>{pt(statusLabel)}</span></div>
                 </Link>;
               })}
             </div>}
