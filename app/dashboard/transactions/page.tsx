@@ -7,6 +7,7 @@ import { ArrowLeft, Download, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import TransactionHistory from "./transaction-history";
 import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,18 @@ export default async function TransactionsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: accounts, error: accountError } = await supabase
-    .from("bank_accounts").select("id,account_number").eq("user_id", user.id);
-  const accountIds = (accounts ?? []).map((account) => account.id);
+  const [{ data: accounts, error: accountError }, { data: profile }] = await Promise.all([
+    supabase.from("bank_accounts").select("id,account_number,currency,status,account_type").eq("user_id", user.id).eq("is_internal", false),
+    supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle(),
+  ]);
+  const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
+  const checkingAccounts = activeAccounts.filter(account => account.account_type === "checking");
+  const primary = checkingAccounts.find(account => account.id === profile?.dashboard_account_id) ?? checkingAccounts[0] ?? activeAccounts[0] ?? null;
+  const accountIds = primary ? [primary.id] : [];
+  const currentCurrency = String(primary?.currency || "USD").trim().toUpperCase();
+  const { data: currencyHistory, error: currencyHistoryError } = primary
+    ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.id })
+    : { data: [], error: null };
 
   // Read the ledger in pages. Supabase's default response cap must never silently
   // turn a customer's older history into missing records.
@@ -58,9 +68,11 @@ export default async function TransactionsPage() {
 
   const entryByTransaction = new Map<string, { amount_minor: number; currency: string }>();
   for (const entry of allEntries) {
+    const converted = convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []);
+    if (converted.currency !== currentCurrency) continue;
     const current = entryByTransaction.get(entry.transaction_id);
-    if (!current || Math.abs(Number(entry.amount_minor)) > Math.abs(current.amount_minor)) {
-      entryByTransaction.set(entry.transaction_id, { amount_minor: Number(entry.amount_minor), currency: entry.currency });
+    if (!current || Math.abs(converted.amount_minor) > Math.abs(current.amount_minor)) {
+      entryByTransaction.set(entry.transaction_id, converted);
     }
   }
 
@@ -70,18 +82,18 @@ export default async function TransactionsPage() {
   for (const transaction of allTransactions) {
     if (transaction.transaction_type === "transfer") {
       const debit = allEntries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
-      if (debit) entryByTransaction.set(transaction.id, { amount_minor: Number(debit.amount_minor), currency: debit.currency });
+      if (debit) {
+        const converted = convertAccountAmountToCurrentCurrency(Number(debit.amount_minor), debit.currency, debit.created_at, currencyHistory ?? []);
+        if (converted.currency === currentCurrency) entryByTransaction.set(transaction.id, converted);
+      }
     }
   }
   const failed = Boolean(entriesError || transactionsError || externalRequestsError);
   const history = allTransactions
+    .filter(transaction => !isNonCustomerActivity(transaction.transaction_type))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .map((transaction) => {
+    .map(transaction => {
       const entry = entryByTransaction.get(transaction.id);
-      const metadata = transaction.metadata;
-      const consolidatedAmount = (metadata?.account_currency_switch || metadata?.account_consolidation) && metadata.destination_currency
-        ? { amount_minor: Number(metadata.destination_amount_minor ?? entry?.amount_minor ?? 0), currency: metadata.destination_currency }
-        : entry;
       return {
         id: transaction.id,
         reference: transaction.reference,
@@ -89,10 +101,10 @@ export default async function TransactionsPage() {
         status: transaction.status,
         description: transaction.description,
         created_at: transaction.created_at,
-            review_required: transaction.metadata?.review_required === true,
+        review_required: transaction.metadata?.review_required === true,
         review_decision: transaction.metadata?.review_decision ?? null,
-        amount_minor: consolidatedAmount?.amount_minor ?? 0,
-        currency: consolidatedAmount?.currency ?? "USD",
+        amount_minor: entry?.amount_minor ?? 0,
+        currency: entry?.currency ?? currentCurrency,
       };
     });
   for (const request of externalRequests ?? []) {
