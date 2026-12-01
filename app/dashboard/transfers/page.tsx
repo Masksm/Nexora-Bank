@@ -17,7 +17,7 @@ export default async function TransfersPage({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: accounts }, { data: beneficiaries }, params] = await Promise.all([
+  const [{ data: accounts }, { data: beneficiaries }, { data: profile }, params] = await Promise.all([
     supabase.from("account_balances").select("account_id,account_number,account_name,status,balance_minor,currency").eq("user_id", user.id),
     supabase.from("beneficiaries").select("id,beneficiary_name,bank_name,country_code,account_number,routing_number,sort_code,iban,bic,verification_status").eq("user_id",user.id).order("created_at",{ascending:false}),
     searchParams,
@@ -31,7 +31,7 @@ export default async function TransfersPage({ searchParams }: Props) {
     {params.success && <div className="transfer-success"><ShieldCheck size={19}/> {t("Transfer posted successfully. Your ledger has been updated.")}</div>}
     {params.external === "queued" && <div className="transfer-success"><ShieldCheck size={19}/><span>{t("Your transfer is processing.")}{params.reference ? ` · ${params.reference}` : ""}</span></div>}
     {params.review && <div className="transfer-review"><ShieldCheck size={19}/><div><strong>{t("Transfer held for security review")}</strong><p>{t("This device is not yet trusted. The transfer has not changed either account balance. Customer care will review it before it can be posted.")}</p><Link href="/dashboard/help">{t("Contact customer care")} <ArrowUpRight size={14}/></Link></div></div>}
-    <TransferDestination accounts={accounts??[]} beneficiaries={beneficiaries??[]} locale={locale}/>
+    <TransferDestination accounts={accounts??[]} beneficiaries={beneficiaries??[]} locale={locale} preferredAccountId={profile?.dashboard_account_id??null}/>
     {blocked && <p className="workspace-disclaimer">{t("One or more accounts are restricted. Transfers are only available from active accounts.")}</p>}
   </main>;
 }
