@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, FileText, ShieldCheck, ArrowDownLeft, ArrowUpRight, CalendarDays, Landmark, Wallet, CircleX } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PrintButton from "../../print-button";
-import { CopyButton } from "../../copy-button";
+import { CopyButton } from "../../copy-button";\nimport { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +84,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
     ? Number(metadata?.amount_minor ?? Math.abs(Number(debitEntry.amount_minor)))
     : (metadata?.cross_currency_internal || metadata?.account_currency_switch || metadata?.account_consolidation) && metadata.destination_currency !== metadata.source_currency
       ? Number(metadata.destination_amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)))
-      : Number(metadata?.amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)));
+      : Math.abs(Number(creditEntry?.amount_minor ?? metadata?.amount_minor ?? 0));
   const review = metadata?.review_required === true;
   const statusLabel = metadata?.review_decision === "reject" ? t("Declined") : metadata?.review_decision === "approve" ? t("Approved") : review || transaction.status === "pending" ? t("Pending") : t(transaction.status.replaceAll("_", " "));
 
@@ -104,7 +104,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
         {metadata?.scheduled_execution && <div><span>{t("PAYMENT METHOD")}</span><strong>{t("Scheduled transfer")}</strong></div>}{metadata?.review_reason && <div className="receipt-reason"><span>{t("ADMINISTRATOR REASON")}</span><strong>{metadata.review_reason}</strong></div>}</div>
       </section>
       <section className="receipt-section"><div className="receipt-section-heading"><span>02</span><div><strong>{t("Account details")}</strong><small>{t("Accounts affected by this transaction")}</small></div></div>
-        <div className="receipt-account-list">{entries.map((entry,index)=>{const account=accountById.get(entry.account_id);const amount=Number(entry.amount_minor);return <div className="receipt-account-row" key={index}><span className="receipt-account-icon"><Wallet size={18}/></span><div className="receipt-account-name"><strong>{account?.account_name ?? t("Account")}</strong><small>{t("Account ending")} {account?.account_number?.slice(-4) ?? "••••"} · {entry.currency}</small></div><strong className={amount>0?"receipt-credit":"receipt-debit"}>{amount>0?"+":"−"}{money(amount,entry.currency,locale)}</strong></div>})}</div>
+        <div className="receipt-account-list">{displayEntries.map((entry,index)=>{const account=accountById.get(entry.account_id);const amount=Number(entry.amount_minor);return <div className="receipt-account-row" key={index}><span className="receipt-account-icon"><Wallet size={18}/></span><div className="receipt-account-name"><strong>{account?.account_name ?? t("Account")}</strong><small>{t("Account ending")} {account?.account_number?.slice(-4) ?? "••••"} · {entry.currency}</small></div><strong className={amount>0?"receipt-credit":"receipt-debit"}>{amount>0?"+":"−"}{money(amount,entry.currency,locale)}</strong></div>})}</div>
         <div className="receipt-ledger-total"><span>{t("Transaction amount")}</span><strong>{incoming ? "+" : "−"}{money(total, receiptCurrency, locale)}</strong></div>
       </section>
       <section className="receipt-section receipt-progress-section"><div className="receipt-section-heading"><span>03</span><div><strong>{t("Processing timeline")}</strong><small>{t("Transaction status history")}</small></div></div>
