@@ -330,3 +330,67 @@ html[data-theme="dark"] .analytics-currency-filter span{color:#9aac9f}
 .transfer-form>.secondary-action{justify-self:start;padding:9px 12px;border:1px solid var(--line,#d1d5db);border-radius:9px;background:transparent;color:inherit;font-weight:600;cursor:pointer}
 .transfer-form>.secondary-action:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:640px){.account-consolidation-panel{padding:16px}.account-consolidation-item{align-items:flex-start;flex-direction:column}.account-consolidation-item>span{text-align:left}}
+
+
+/* Transaction receipt: compact mobile banking-app presentation */
+@media(max-width:700px){
+  .receipt-shell{width:100%;max-width:none!important;min-height:100dvh;padding:0 0 26px!important;background:#1b1b1b!important;color:#f3f3f3!important}
+  .receipt-shell .workspace-header{position:relative;display:flex;align-items:center;justify-content:center;min-height:76px;margin:0;padding:0 18px;background:#292929;border:0}
+  .receipt-shell .workspace-header .workspace-back{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:0;color:#f5f5f5}
+  .receipt-shell .workspace-header .workspace-back svg{width:23px;height:23px}
+  .receipt-shell .workspace-overline{color:#ededed;font-size:16px;font-weight:750;letter-spacing:-.3px}
+  .receipt-shell .workspace-intro{display:none}
+  .receipt-shell .receipt-premium{display:flex;flex-direction:column;gap:0;margin:0;padding:22px 16px 30px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .receipt-shell .receipt-brandline{display:none}
+  .receipt-shell .receipt-hero{position:relative;order:0;align-items:center;gap:10px;margin:25px 0 14px;padding:70px 18px 22px;background:#2b2b2b!important;border:0!important;border-radius:20px!important;text-align:center}
+  .receipt-shell .receipt-hero:before{content:"N";position:absolute;top:-32px;left:50%;display:grid;place-items:center;width:72px;height:72px;transform:translateX(-50%);border:5px solid #1b1b1b;border-radius:50%;background:#102f58;color:#f0c51a;font-size:30px;font-weight:900;box-shadow:0 4px 12px #0004}
+  .receipt-shell .receipt-hero-top{order:3;margin-top:2px}
+  .receipt-shell .receipt-status-icon{width:26px!important;height:26px!important;background:#00b884!important;color:#fff!important}
+  .receipt-shell .receipt-status-pill{padding:0;background:transparent!important;color:#13d4a6!important;font-size:19px!important;letter-spacing:0;text-transform:none}
+  .receipt-shell .receipt-hero-label{order:0;margin-top:0;color:#d4d4d4;font-size:16px;letter-spacing:0;text-transform:none}
+  .receipt-shell .receipt-hero-amount{order:1;color:#f2f2f2!important;font-size:clamp(34px,9vw,49px);letter-spacing:-1.2px}
+  .receipt-shell .receipt-hero-caption{order:2;color:#14d5a6;font-size:18px;font-weight:500}
+  .receipt-shell .receipt-hero-meta{order:4;display:grid;gap:7px;margin-top:10px;color:#b9b9b9;font-size:11px}
+  .receipt-shell .receipt-section{margin:0 0 14px;padding:20px 17px;background:#2b2b2b;border:0!important;border-radius:19px}
+  .receipt-shell .receipt-section-heading{margin-bottom:17px}
+  .receipt-shell .receipt-section-heading>span{display:none}
+  .receipt-shell .receipt-section-heading>div strong{color:#f0f0f0;font-size:18px}
+  .receipt-shell .receipt-section-heading>div small{display:none}
+  .receipt-shell .receipt-detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .receipt-shell .receipt-detail-grid>div{display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.5fr);align-items:center;gap:10px;padding:14px 0;background:transparent!important;border:0!important;border-bottom:1px solid #414141!important;border-radius:0!important}
+  .receipt-shell .receipt-detail-grid>div:last-child{border-bottom:0!important}
+  .receipt-shell .receipt-detail-grid>div>span{color:#a7a7a7;font-size:12px;font-weight:500;letter-spacing:0}
+  .receipt-shell .receipt-detail-grid>div>strong{color:#f0f0f0!important;font-size:13px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+  .receipt-shell .receipt-reference-field{padding-right:0!important}
+  .receipt-shell .receipt-reference-field button{position:static;justify-self:end;grid-column:2}
+  .receipt-shell .receipt-reason{grid-column:auto;background:#382b24!important}
+  .receipt-shell .receipt-beneficiary{background:#242424;border-color:#414141}
+  .receipt-shell .receipt-beneficiary>div strong{color:#f2f2f2}
+  .receipt-shell .receipt-beneficiary>div small,.receipt-shell .receipt-country{color:#bdbdbd}
+  .receipt-shell .receipt-account-row{background:#242424;border-color:#414141}
+  .receipt-shell .receipt-account-name strong,.receipt-shell .receipt-account-row>strong{color:#f1f1f1}
+  .receipt-shell .receipt-account-name small{color:#aaa}
+  .receipt-shell .receipt-ledger-total{color:#aaa}
+  .receipt-shell .receipt-ledger-total strong{color:#fff}
+  .receipt-shell .receipt-progress-section{padding-bottom:18px}
+  .receipt-shell .receipt-timeline{display:flex;align-items:flex-start;gap:0;padding:8px 0 0}
+  .receipt-shell .receipt-timeline-item{position:relative;display:flex;flex:1;min-width:0;min-height:0;align-items:center;flex-direction:column;gap:9px;text-align:center}
+  .receipt-shell .receipt-timeline-item:not(:last-child):before{left:calc(50% + 22px);right:calc(-50% + 22px);top:13px;bottom:auto;width:auto;height:2px;background:#13c99d}
+  .receipt-shell .receipt-timeline-item>span{width:27px;height:27px;color:#fff;background:#00b884!important}
+  .receipt-shell .receipt-timeline-item.current>span{background:#9a762f!important}
+  .receipt-shell .receipt-timeline-item.declined>span{background:#b34d48!important}
+  .receipt-shell .receipt-timeline-item>div{gap:5px;padding:0 3px 0}
+  .receipt-shell .receipt-timeline-item>div strong{color:#e5e5e5;font-size:11px;font-weight:500}
+  .receipt-shell .receipt-timeline-item>div small{color:#aaa;font-size:10px;line-height:1.4}
+  .receipt-shell .receipt-outcome{margin:0 0 14px;padding:15px!important;background:#242424!important;border:0!important;border-radius:16px}
+  .receipt-shell .receipt-ledger-heading{color:#e5e5e5}
+  .receipt-shell .receipt-outcome p{color:#b8b8b8;font-size:12px}
+  .receipt-shell .receipt-footer{padding:0 4px;color:#999;font-size:10px}
+  .receipt-shell .receipt-detail-grid>div.receipt-reference-field{grid-template-columns:minmax(105px,.8fr) minmax(0,1.5fr)}
+}
+@media(max-width:420px){
+  .receipt-shell .receipt-section{padding:18px 14px}
+  .receipt-shell .receipt-detail-grid>div>span{font-size:11px}
+  .receipt-shell .receipt-detail-grid>div>strong{font-size:12px}
+  .receipt-shell .receipt-hero{padding-left:12px;padding-right:12px}
+}
