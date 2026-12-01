@@ -45,9 +45,10 @@ export default async function AdminReviewsPage({searchParams}:Props) {
   const entryMap=new Map<string,{from?:string;to?:string;amount?:number;sourceCurrency?:string;destinationAmount?:number;destinationCurrency?:string;fromUser?:string}>(); 
   for(const entry of entries??[]){
     const account=accountMap.get(entry.account_id);
+    if(!account||account.is_internal) continue;
     const item=entryMap.get(entry.transaction_id)??{};
-    if(Number(entry.amount_minor)<0){item.from=account?.account_number;item.fromUser=account?.user_id;item.amount=Number(entry.amount_minor);}
-    else item.to=account?.account_number;
+    if(Number(entry.amount_minor)<0){item.from=account.account_number;item.fromUser=account.user_id;item.amount=Math.abs(Number(entry.amount_minor));item.sourceCurrency=entry.currency;}
+    else {item.to=account.account_number;item.destinationAmount=Number(entry.amount_minor);item.destinationCurrency=entry.currency;}
     entryMap.set(entry.transaction_id,item);
   }
   return <main className="admin-shell"><AdminReviewAutoRefresh/><aside className="admin-sidebar"><Link className="admin-brand" href="/admin"><span>N</span>{t("NEXORA")} <i>{t("ADMIN")}</i></Link><div className="admin-side-label">{t("CONTROL CENTRE")}</div><nav><Link href="/admin">{t("Overview")}</Link><Link className="selected" href="/admin/reviews">{t("Security reviews")}</Link><Link href="/admin/support">{t("Support inbox")}</Link></nav><div className="admin-sidebar-foot"><ShieldCheck size={16}/><span>{t("Administrator session")}</span><form action={signOut}><button className="admin-logout-button" type="submit"><LogOut size={15}/> {t("Sign out")}</button></form></div></aside>
