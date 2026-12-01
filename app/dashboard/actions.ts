@@ -160,3 +160,49 @@ export async function setDashboardAccount(formData: FormData) {
   revalidatePath("/dashboard/accounts");
   redirect("/dashboard/accounts?success=overview");
 }
+
+
+export async function switchPrimaryCurrency(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "Your session has expired. Sign in again." };
+
+  const accountId = String(formData.get("account_id") || "");
+  const quoteId = String(formData.get("quote_id") || "");
+  const pin = String(formData.get("pin") || "");
+  if (!/^[0-9a-f-]{36}$/i.test(accountId) || !/^[0-9a-f-]{36}$/i.test(quoteId) || !/^\\d{6}$/.test(pin)) {
+    return { success: false, error: "Enter a valid account, fresh exchange quote and six-digit transaction PIN." };
+  }
+
+  const { data, error } = await supabase.rpc("switch_primary_currency", {
+    p_account_id: accountId,
+    p_quote_id: quoteId,
+    p_pin: pin,
+  });
+
+  if (error) {
+    await supabase.rpc("record_operations_event", {
+      p_severity: "warning",
+      p_category: "account",
+      p_service: "Currency switching",
+      p_operation: "primary_currency_switch_failed",
+      p_error_code: error.code || "CURRENCY_SWITCH_FAILED",
+      p_request_path: "/dashboard/accounts",
+    });
+    return { success: false, error: error.message };
+  }
+
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result) {
+    const { data: pinStatus } = await supabase.rpc("get_transaction_pin_status");
+    const status = Array.isArray(pinStatus) ? pinStatus[0] : pinStatus;
+    if (status?.is_locked) return { success: false, error: "Your transaction PIN is temporarily blocked. Try again after 15 minutes." };
+    const remaining = Number(status?.attempts_remaining ?? 3);
+    return { success: false, error: `Incorrect transaction PIN. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining before a 15-minute block.` };
+  }
+
+  for (const path of ["/dashboard", "/dashboard/accounts", "/dashboard/transactions", "/dashboard/analytics", "/dashboard/cards", "/dashboard/transfers"]) {
+    revalidatePath(path);
+  }
+  return { success: true, reference: result.reference, currency: result.destination_currency };
+}
