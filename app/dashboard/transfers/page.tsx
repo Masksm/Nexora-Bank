@@ -20,6 +20,7 @@ export default async function TransfersPage({ searchParams }: Props) {
   const [{ data: accounts }, { data: beneficiaries }, { data: profile }, params] = await Promise.all([
     supabase.from("account_balances").select("account_id,account_number,account_name,status,balance_minor,currency").eq("user_id", user.id),
     supabase.from("beneficiaries").select("id,beneficiary_name,bank_name,country_code,account_number,routing_number,sort_code,iban,bic,verification_status").eq("user_id",user.id).order("created_at",{ascending:false}),
+    supabase.from("profiles").select("dashboard_account_id").eq("user_id",user.id).maybeSingle(),
     searchParams,
   ]);
   const blocked = (accounts ?? []).some((account) => account.status === "blocked" || account.status === "frozen");
