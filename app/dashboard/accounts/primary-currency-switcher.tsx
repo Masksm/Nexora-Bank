@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { switchPrimaryCurrency } from "../actions";
 import { ArrowLeftRight, CheckCircle2, LoaderCircle, RefreshCw, ShieldCheck } from "lucide-react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
@@ -46,7 +47,6 @@ export function PrimaryCurrencySwitcher({accountId,currency,balanceMinor,locale}
       form.set("account_id",accountId);
       form.set("quote_id",quote.quoteId);
       form.set("pin",pin);
-      const {switchPrimaryCurrency}=await import("../actions");
       const result=await switchPrimaryCurrency(form);
       if(!result?.success)throw new Error(result?.error||t("The currency change could not be completed."));
       setQuote(null);setPin("");setMessage(t("Your account currency has been changed successfully."));
