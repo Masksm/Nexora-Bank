@@ -97,33 +97,41 @@ export default async function DashboardPage() {
   }
   transactions.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-  const entryByTransaction = new Map<string, { amount_minor: number; currency: string }>();
-  for (const entry of entries ?? []) {
-    const current = entryByTransaction.get(entry.transaction_id);
-    if (!current || Math.abs(Number(entry.amount_minor)) > Math.abs(current.amount_minor)) {
-      entryByTransaction.set(entry.transaction_id, { amount_minor: converted.amount_minor, currency: converted.currency });
-    }
-  }
-  for (const transaction of transactions) {
-    if (transaction.transaction_type === "transfer") {
-      const debit = entries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
-      if (debit) entryByTransaction.set(transaction.id, { amount_minor: Number(debit.amount_minor), currency: debit.currency });
-    }
-  }
   const { data: currencyHistory, error: currencyHistoryError } = primary
     ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.account_id })
     : { data: [], error: null };
   const customerTransactions = (transactions ?? []).filter(transaction => !isNonCustomerActivity(transaction.transaction_type));
   const customerTransactionIds = new Set(customerTransactions.map(transaction => transaction.id));
+  const transactionById = new Map(customerTransactions.map(transaction => [transaction.id, transaction]));
+  const entryByTransaction = new Map<string, { amount_minor: number; currency: string }>();
+  for (const entry of entries) {
+    if (!customerTransactionIds.has(entry.transaction_id)) continue;
+    const converted = convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []);
+    if (primary && converted.currency !== primary.currency) continue;
+    const current = entryByTransaction.get(entry.transaction_id);
+    if (!current || Math.abs(converted.amount_minor) > Math.abs(current.amount_minor)) {
+      entryByTransaction.set(entry.transaction_id, converted);
+    }
+  }
+  for (const transaction of customerTransactions) {
+    if (transaction.transaction_type === "transfer") {
+      const debit = entries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
+      if (debit) {
+        const converted = convertAccountAmountToCurrentCurrency(Number(debit.amount_minor), debit.currency, debit.created_at, currencyHistory ?? []);
+        if (!primary || converted.currency === primary.currency) entryByTransaction.set(transaction.id, converted);
+      }
+    }
+  }
   const recentTransactions = customerTransactions.slice(0, 5);
   const postedIds = new Set(customerTransactions.filter(transaction => transaction.status === "posted").map(transaction => transaction.id));
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
-  const monthEntries = (entries ?? []).filter(entry =>
-    postedIds.has(entry.transaction_id) && entry.currency === "USD" && new Date(entry.created_at) >= monthStart);
-  const moneyIn = monthEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.amount_minor)), 0);
-  const moneyOut = monthEntries.reduce((sum, entry) => sum + Math.max(0, -Number(entry.amount_minor)), 0);
+  const monthEntries = entries.filter(entry => postedIds.has(entry.transaction_id) && new Date(entry.created_at) >= monthStart)
+    .map(entry => convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []))
+    .filter(entry => !primary || entry.currency === primary.currency);
+  const moneyIn = monthEntries.reduce((sum, entry) => sum + Math.max(0, entry.amount_minor), 0);
+  const moneyOut = monthEntries.reduce((sum, entry) => sum + Math.max(0, -entry.amount_minor), 0);
   const activityError = Boolean(entriesError || transactionsError || externalRequestsError || currencyHistoryError);
 
   return (
