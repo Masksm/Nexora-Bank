@@ -7,7 +7,6 @@ import { pageText } from "@/lib/page-translations";
 import { createClient } from "@/lib/supabase/server";
 import PrintButton from "../print-button";
 import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
-import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
