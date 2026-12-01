@@ -42,7 +42,7 @@ export default async function TransactionsPage() {
   const transactionIds = [...new Set(allEntries.map((entry) => entry.transaction_id))];
   const allTransactions: Array<{
     id: string; reference: string; transaction_type: string; status: string;
-    description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string } | null;
+    description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; account_currency_switch?: boolean; account_consolidation?: boolean; destination_amount_minor?: number; destination_currency?: string } | null;
   }> = [];
   let transactionsError: unknown = null;
   // Chunk .in() requests to avoid oversized PostgREST URLs for long histories.
@@ -77,6 +77,10 @@ export default async function TransactionsPage() {
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .map((transaction) => {
       const entry = entryByTransaction.get(transaction.id);
+      const metadata = transaction.metadata;
+      const consolidatedAmount = (metadata?.account_currency_switch || metadata?.account_consolidation) && metadata.destination_currency
+        ? { amount_minor: Number(metadata.destination_amount_minor ?? entry?.amount_minor ?? 0), currency: metadata.destination_currency }
+        : entry;
       return {
         id: transaction.id,
         reference: transaction.reference,
@@ -86,8 +90,8 @@ export default async function TransactionsPage() {
         created_at: transaction.created_at,
             review_required: transaction.metadata?.review_required === true,
         review_decision: transaction.metadata?.review_decision ?? null,
-        amount_minor: entry?.amount_minor ?? 0,
-        currency: entry?.currency ?? "USD",
+        amount_minor: consolidatedAmount?.amount_minor ?? 0,
+        currency: consolidatedAmount?.currency ?? "USD",
       };
     });
   for (const request of externalRequests ?? []) {
