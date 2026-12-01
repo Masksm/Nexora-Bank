@@ -6,7 +6,9 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, FileText, ShieldCheck, ArrowDownLeft, ArrowUpRight, CalendarDays, Landmark, Wallet, CircleX } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PrintButton from "../../print-button";
-import { CopyButton } from "../../copy-button";\nimport { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
+import { CopyButton } from "../../copy-button";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
+import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +26,15 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: accounts } = await supabase.from("bank_accounts")
-    .select("id,account_number,account_name").eq("user_id", user.id);
-  const accountIds = (accounts ?? []).map(account => account.id);
+  const [{ data: accounts }, { data: profile }] = await Promise.all([
+    supabase.from("bank_accounts").select("id,account_number,account_name,currency,status,account_type").eq("user_id", user.id).eq("is_internal", false),
+    supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle(),
+  ]);
+  const active = (accounts ?? []).filter(account => account.status === "active");
+  const checking = active.filter(account => account.account_type === "checking");
+  const primary = checking.find(account => account.id === profile?.dashboard_account_id) ?? checking[0] ?? active[0] ?? null;
+  const accountIds = primary ? [primary.id] : [];
+  const currentCurrency = String(primary?.currency || "USD").trim().toUpperCase();
   if (!accountIds.length) notFound();
 
   const { data: entries } = await supabase.from("ledger_entries")
@@ -72,16 +80,23 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const { data: transaction } = await supabase.from("ledger_transactions")
     .select("id,reference,transaction_type,status,description,created_at,posted_at,metadata")
     .eq("id", id).maybeSingle();
-  if (!transaction) notFound();
+  if (!transaction || isNonCustomerActivity(transaction.transaction_type)) notFound();
+  const { data: currencyHistory } = primary
+    ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.id })
+    : { data: [] };
+  const displayEntries = entries.map(entry => ({
+    ...entry,
+    ...convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []),
+  })).filter(entry => entry.currency === currentCurrency);
 
   const accountById = new Map((accounts ?? []).map(account => [account.id, account]));
   const metadata = transaction.metadata as { review_required?: boolean; review_decision?: string; review_reason?: string; source_account?: string; destination_account_number?: string; scheduled_execution?: boolean; amount_minor?: number; source_currency?: string; destination_currency?: string; destination_amount_minor?: number; exchange_rate?: number; cross_currency_internal?: boolean; account_currency_switch?: boolean; account_consolidation?: boolean; source_amount_minor?: number; conversion_fee_minor?: number } | null;
-  const debitEntry = entries.find(entry => Number(entry.amount_minor) < 0);
-  const creditEntry = entries.find(entry => Number(entry.amount_minor) > 0);
-  const receiptCurrency = (debitEntry ?? creditEntry ?? entries[0]).currency;
+  const debitEntry = displayEntries.find(entry => Number(entry.amount_minor) < 0);
+  const creditEntry = displayEntries.find(entry => Number(entry.amount_minor) > 0);
+  const receiptCurrency = (debitEntry ?? creditEntry ?? displayEntries[0])?.currency ?? currentCurrency;
   const incoming = !debitEntry && Boolean(creditEntry);
   const total = debitEntry
-    ? Number(metadata?.amount_minor ?? Math.abs(Number(debitEntry.amount_minor)))
+    ? Math.abs(Number(debitEntry.amount_minor))
     : (metadata?.cross_currency_internal || metadata?.account_currency_switch || metadata?.account_consolidation) && metadata.destination_currency !== metadata.source_currency
       ? Number(metadata.destination_amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)))
       : Math.abs(Number(creditEntry?.amount_minor ?? metadata?.amount_minor ?? 0));
