@@ -84,7 +84,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
     ? Number(metadata?.amount_minor ?? Math.abs(Number(debitEntry.amount_minor)))
     : metadata?.cross_currency_internal
       ? Number(metadata.destination_amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)))
-      : Number(metadata?.amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0));
+      : Number(metadata?.amount_minor ?? Math.abs(Number(creditEntry?.amount_minor ?? 0)));
   const review = metadata?.review_required === true;
   const statusLabel = metadata?.review_decision === "reject" ? t("Declined") : metadata?.review_decision === "approve" ? t("Approved") : review || transaction.status === "pending" ? t("Pending") : t(transaction.status.replaceAll("_", " "));
 
