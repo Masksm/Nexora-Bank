@@ -32,9 +32,10 @@ export default async function AccountsPage({ searchParams }: Props) {
   const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
   const activeCheckingAccounts = activeAccounts.filter(account => account.account_type === "checking");
   const canSwitchPrimaryCurrency = activeCheckingAccounts.length === 1;
-  const selectedOverviewAccountId = activeAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : activeAccounts[0]?.account_id;
-
-  const total = (accounts ?? []).filter(account => account.currency === "USD").reduce((sum, account) => sum + Number(account.balance_minor ?? 0), 0);
+  const selectedOverviewAccountId = activeCheckingAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : activeCheckingAccounts[0]?.account_id;
+  const primaryAccount = activeCheckingAccounts.find(account => account.account_id === selectedOverviewAccountId) ?? activeCheckingAccounts[0];
+  const total = Number(primaryAccount?.balance_minor ?? 0);
+  const totalCurrency = primaryAccount?.currency ?? "USD";
 
   return (
     <main className="workspace-shell">
@@ -44,7 +45,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       </header>
       <section className="workspace-intro">
         <div><span className="workspace-kicker">{t("YOUR MONEY, ORGANIZED")}</span><h1>{t("Accounts")}</h1><p>{t("View your account details and available balances.")}</p></div>
-        <div className="workspace-total"><span>{t("USD BALANCE TOTAL")}</span><strong>{money(total, "USD", locale)}</strong></div>
+        <div className="workspace-total"><span>{totalCurrency} {t("PRIMARY ACCOUNT BALANCE")}</span><strong>{money(total, totalCurrency, locale)}</strong></div>
       </section>
       {params.error && <div className="workspace-alert">{params.error}</div>}
       {params.success && <div className="transfer-success">{params.success === "overview" ? t("Overview account updated.") : t("Account nickname updated.")}</div>}
