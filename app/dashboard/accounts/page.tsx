@@ -49,8 +49,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       {params.error && <div className="workspace-alert">{params.error}</div>}
       {params.success && <div className="transfer-success">{params.success === "overview" ? t("Overview account updated.") : t("Account nickname updated.")}</div>}
       {error ? <div className="workspace-alert">{t("We couldn’t load your accounts. Please refresh and try again.")}</div> :
-        (accounts ?? []).length === 0 ? <div className="workspace-empty"><Wallet size={25}/><h2>{t("No account yet")}</h2><p>{t("Your checking account will appear here after registration is completed.")}</p></div> :
-        {activeCheckingAccounts.length > 1 && <AccountConsolidator accounts={activeCheckingAccounts.map(account => ({ account_id: account.account_id, account_number: account.account_number, account_name: account.account_name, currency: account.currency, balance_minor: Number(account.balance_minor ?? 0) }))} primaryAccountId={selectedOverviewAccountId ?? activeCheckingAccounts[0].account_id} locale={locale}/>}
+        (accounts ?? []).length === 0 ? <div className="workspace-empty"><Wallet size={25}/><h2>{t("No account yet")}</h2><p>{t("Your checking account will appear here after registration is completed.")}</p></div> : <>\n        {activeCheckingAccounts.length > 1 && <AccountConsolidator accounts={activeCheckingAccounts.map(account => ({ account_id: account.account_id, account_number: account.account_number, account_name: account.account_name, currency: account.currency, balance_minor: Number(account.balance_minor ?? 0) }))} primaryAccountId={selectedOverviewAccountId ?? activeCheckingAccounts[0].account_id} locale={locale}/>}
         <section className="account-list">
           {(accounts ?? []).map((account) => (
             <article className="account-detail-card" key={account.account_id}>
@@ -68,7 +67,7 @@ export default async function AccountsPage({ searchParams }: Props) {
               </form>}
             </article>
           ))}
-        </section>}
+        </section></>}
       
     </main>
   );
