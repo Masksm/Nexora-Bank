@@ -353,3 +353,23 @@ html[data-theme="dark"] .analytics-currency-filter span{color:#9aac9f}
  .receipt-progress-section .receipt-timeline-item>div strong{font-size:10px}
  .receipt-progress-section .receipt-timeline-item>div small{font-size:9px}
 }
+
+
+/* Receipt detail rows: labels left, values right */
+.receipt-detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.receipt-detail-grid>div{display:grid;grid-template-columns:minmax(125px,.85fr) minmax(0,1.5fr);align-items:center;gap:12px;min-width:0;padding:13px 2px;background:transparent;border:0;border-bottom:1px solid var(--nx-line,#e7eee8);border-radius:0}
+.receipt-detail-grid>div:last-child{border-bottom:0}
+.receipt-detail-grid>div>span{font-size:11px;font-weight:650;letter-spacing:.35px;text-align:left}
+.receipt-detail-grid>div>strong{min-width:0;font-size:12px;font-weight:650;text-align:right;overflow-wrap:anywhere}
+.receipt-detail-grid>div.receipt-reason{grid-column:auto;grid-template-columns:minmax(125px,.85fr) minmax(0,1.5fr)}
+.receipt-detail-grid>div.receipt-reference-field{grid-template-columns:minmax(125px,.85fr) minmax(0,1.5fr) auto;padding-right:2px!important}
+.receipt-detail-grid .receipt-reference-field button{position:static;align-self:center;justify-self:end}
+html[data-theme="dark"] .receipt-detail-grid>div{border-bottom-color:#304238}
+@media(max-width:560px){
+ .receipt-detail-grid{grid-template-columns:minmax(0,1fr)}
+ .receipt-detail-grid>div{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);gap:9px;padding:13px 0}
+ .receipt-detail-grid>div.receipt-reference-field{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr) auto}
+ .receipt-detail-grid>div>span{font-size:10px}
+ .receipt-detail-grid>div>strong{font-size:11px}
+ .receipt-detail-grid>div.receipt-reason{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}
+}
