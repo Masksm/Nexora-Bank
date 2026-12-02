@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { FloatingSupportButton } from "@/components/floating-support-button";
 import {
   Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight, Headset,
-  CircleHelp, CreditCard, FileText, Globe2, Home, Menu, PiggyBank,
+  CircleHelp, CreditCard, FileText, Home, Menu, PiggyBank,
   Settings2, ShieldCheck, Users, Wallet, X,
 } from "lucide-react";
 
