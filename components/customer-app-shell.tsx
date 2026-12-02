@@ -24,7 +24,6 @@ const primary: NavItem[] = [
 
 const more: NavItem[] = [
   { label: "Accounts", href: "/dashboard/accounts", icon: Wallet },
-  { label: "Multi-currency", href: "/dashboard/currencies", icon: Globe2 },
   { label: "Beneficiaries", href: "/dashboard/beneficiaries", icon: Users },
   { label: "Transactions", href: "/dashboard/transactions", icon: FileText },
   { label: "Statements", href: "/dashboard/statements", icon: FileText },
