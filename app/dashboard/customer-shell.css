@@ -373,3 +373,21 @@ html[data-theme="dark"] .receipt-detail-grid>div{border-bottom-color:#304238}
  .receipt-detail-grid>div>strong{font-size:11px}
  .receipt-detail-grid>div.receipt-reason{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}
 }
+
+
+/* Receipt details use a consistent label/value row, not stacked cards */
+.receipt-detail-grid{display:flex!important;flex-direction:column;gap:0!important}
+.receipt-detail-grid>div{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;width:100%;min-width:0;padding:13px 2px!important;border:0!important;border-bottom:1px solid var(--nx-line,#e7eee8)!important;border-radius:0!important;background:transparent!important}
+.receipt-detail-grid>div:last-child{border-bottom:0!important}
+.receipt-detail-grid>div>span{flex:0 1 42%;min-width:0;text-align:left!important;font-size:11px!important;font-weight:650!important;letter-spacing:.25px!important}
+.receipt-detail-grid>div>strong{flex:1 1 58%;min-width:0;text-align:right!important;font-size:12px!important;font-weight:650!important;overflow-wrap:anywhere}
+.receipt-detail-grid>div.receipt-reference-field{position:relative;display:flex!important;padding-right:2px!important}
+.receipt-detail-grid>div.receipt-reference-field>strong{padding-right:5px}
+.receipt-detail-grid>div.receipt-reference-field button{position:static!important;flex:none;align-self:center;justify-self:auto!important}
+.receipt-detail-grid>div.receipt-reason{display:flex!important}
+.receipt-section-heading{display:none!important}
+@media(max-width:560px){
+ .receipt-detail-grid>div{gap:10px!important;padding:12px 0!important}
+ .receipt-detail-grid>div>span{flex-basis:40%;font-size:10px!important}
+ .receipt-detail-grid>div>strong{font-size:11px!important}
+}
