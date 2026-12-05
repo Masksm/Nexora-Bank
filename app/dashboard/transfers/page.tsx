@@ -23,8 +23,6 @@ export default async function TransfersPage({ searchParams }: Props) {
     supabase.from("profiles").select("dashboard_account_id").eq("user_id",user.id).maybeSingle(),
     searchParams,
   ]);
-  const preferredAccount = (accounts ?? []).find(account => account.account_id === profile?.dashboard_account_id) ?? (accounts ?? []).find(account => account.status === "active") ?? null;
-  const blocked = preferredAccount?.status === "blocked" || preferredAccount?.status === "frozen";
 
   return <main className="workspace-shell">
     <header className="workspace-header"><Link href="/dashboard" className="workspace-back"><ArrowLeft size={16}/> {t("Overview")}</Link><span className="workspace-overline">NEXORA BANK · {t("PAYMENTS")}</span></header>
