@@ -31,9 +31,10 @@ export default async function AccountsPage({ searchParams }: Props) {
 
   const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
   const activeCheckingAccounts = activeAccounts.filter(account => account.account_type === "checking");
+  const allCheckingAccounts = (accounts ?? []).filter(account => account.account_type === "checking");
   const canSwitchPrimaryCurrency = activeCheckingAccounts.length === 1;
-  const selectedOverviewAccountId = activeCheckingAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : activeCheckingAccounts[0]?.account_id;
-  const primaryAccount = activeCheckingAccounts.find(account => account.account_id === selectedOverviewAccountId) ?? activeCheckingAccounts[0];
+  const selectedOverviewAccountId = allCheckingAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : allCheckingAccounts[0]?.account_id;
+  const primaryAccount = allCheckingAccounts.find(account => account.account_id === selectedOverviewAccountId) ?? allCheckingAccounts[0];
   const total = Number(primaryAccount?.balance_minor ?? 0);
   const totalCurrency = primaryAccount?.currency ?? "USD";
 
