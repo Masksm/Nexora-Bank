@@ -23,7 +23,8 @@ export default async function TransfersPage({ searchParams }: Props) {
     supabase.from("profiles").select("dashboard_account_id").eq("user_id",user.id).maybeSingle(),
     searchParams,
   ]);
-  const blocked = (accounts ?? []).some((account) => account.status === "blocked" || account.status === "frozen");
+  const preferredAccount = (accounts ?? []).find(account => account.account_id === profile?.dashboard_account_id) ?? (accounts ?? []).find(account => account.status === "active") ?? null;
+  const blocked = preferredAccount?.status === "blocked" || preferredAccount?.status === "frozen";
 
   return <main className="workspace-shell">
     <header className="workspace-header"><Link href="/dashboard" className="workspace-back"><ArrowLeft size={16}/> {t("Overview")}</Link><span className="workspace-overline">NEXORA BANK · {t("PAYMENTS")}</span></header>
@@ -33,6 +34,6 @@ export default async function TransfersPage({ searchParams }: Props) {
     {params.external === "queued" && <div className="transfer-success"><ShieldCheck size={19}/><span>{t("Your transfer is processing.")}{params.reference ? ` · ${params.reference}` : ""}</span></div>}
     {params.review && <div className="transfer-review"><ShieldCheck size={19}/><div><strong>{t("Transfer held for security review")}</strong><p>{t("This device is not yet trusted. The transfer has not changed either account balance. Customer care will review it before it can be posted.")}</p><Link href="/dashboard/help">{t("Contact customer care")} <ArrowUpRight size={14}/></Link></div></div>}
     <TransferDestination accounts={accounts??[]} beneficiaries={beneficiaries??[]} locale={locale} preferredAccountId={profile?.dashboard_account_id??null}/>
-    {blocked && <p className="workspace-disclaimer">{t("One or more accounts are restricted. Transfers are only available from active accounts.")}</p>}
+
   </main>;
 }
