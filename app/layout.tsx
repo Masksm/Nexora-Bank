@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { isLanguagePreference, type SupportedLocale } from "@/lib/locale";
+import PwaRegister from "./pwa-register";
 import "./globals.css";
 import "./theme.css";
 import "./auth.css";
@@ -11,6 +12,19 @@ import "./admin/admin.css";
 export const metadata: Metadata = {
   title: "Nexora Bank | Banking, made clear",
   description: "A modern digital banking experience.",
+  applicationName: "Nexora Bank",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#07110f",
+  appleWebApp: {
+    capable: true,
+    title: "Nexora",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [{ url: "/nexora-icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/nexora-icon.svg"],
+    apple: [{ url: "/nexora-icon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default async function RootLayout({
@@ -25,7 +39,10 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} data-theme={theme}>
-      <body>{children}</body>
+      <body>
+        <PwaRegister />
+        {children}
+      </body>
     </html>
   );
 }
