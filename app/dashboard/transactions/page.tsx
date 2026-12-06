@@ -101,7 +101,7 @@ export default async function TransactionsPage() {
   }
   const failed = Boolean(entriesError || transactionsError || externalRequestsError);
   const history = allTransactions
-    .filter(transaction => !isNonCustomerActivity(transaction.transaction_type) && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id)))
+    .filter(transaction => !isNonCustomerActivity(transaction.transaction_type) && !hiddenHistoryIds.has(transaction.id) && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id)))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .map(transaction => {
       const entry = entryByTransaction.get(transaction.id);
