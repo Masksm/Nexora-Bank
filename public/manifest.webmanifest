@@ -1,15 +1,18 @@
 {
-  "id": "/",
+  "id": "/dashboard",
   "name": "Nexora Bank",
   "short_name": "Nexora",
   "description": "Your Nexora digital banking experience.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#07110f",
   "theme_color": "#07110f",
-  "categories": ["finance", "business"],
+  "categories": [
+    "finance",
+    "business"
+  ],
   "icons": [
     {
       "src": "/nexora-icon.svg",
