@@ -90,7 +90,7 @@ export default async function TransactionsPage() {
     .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,metadata")
     .eq("user_id", user.id).eq("source_account_id", primary?.id ?? "00000000-0000-0000-0000-000000000000").in("status", ["pending", "rejected"]);
   for (const transaction of allTransactions) {
-    if (Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id)) continue;
+    if (hiddenHistoryIds.has(transaction.id) || (Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id))) continue;
     if (transaction.transaction_type === "transfer") {
       const debit = allEntries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
       if (debit) {
