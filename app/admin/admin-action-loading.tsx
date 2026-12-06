@@ -12,7 +12,7 @@ function ActionLoadingOverlay() {
     const handleSubmit = (event: Event) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
-      if (form.method.toLowerCase() === "get" || form.dataset.noAdminLoader === "true") return;
+      if (form.getAttribute("method")?.toLowerCase() === "get" || form.dataset.noAdminLoader === "true") return;
       setLoading(true);
     };
 
