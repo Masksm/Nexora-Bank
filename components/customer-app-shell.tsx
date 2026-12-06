@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import Link from "next/link";
@@ -42,8 +42,19 @@ function isActive(pathname: string, href: string) {
 export function CustomerAppShell({ children, locale }: { children: ReactNode; locale: SupportedLocale }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
   const t = (value: string) => pageText(locale, value);
-  useEffect(() => { setMenuOpen(false); }, [pathname, locale]);
+  useEffect(() => { setMenuOpen(false); setPendingPath(null); }, [pathname, locale]);
+
+  function handleNavigationClick(event: MouseEvent<HTMLDivElement>) {
+    if (pendingPath || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+    const destination = new URL(anchor.href, window.location.href);
+    if (destination.origin !== window.location.origin || destination.pathname === pathname) return;
+    setPendingPath(destination.pathname);
+  }
 
   const navLink = (item: NavItem, compact = false) => {
     const Icon = item.icon;
@@ -64,7 +75,8 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
   };
 
   return (
-    <div className="nexora-app">
+    <div className={`nexora-app${pendingPath ? " is-navigating" : ""}`} onClickCapture={handleNavigationClick} aria-busy={Boolean(pendingPath)}>
+      {pendingPath && <div className="nexora-navigation-loading" role="status" aria-live="polite"><span className="nexora-navigation-spinner" /> <span>{t("Loading page…")}</span></div>}
       <aside className="nexora-desktop-rail">
         <Link href="/dashboard" className="nexora-wordmark" aria-label="Nexora Bank home">
           <span className="nexora-brand-mark">N</span>
