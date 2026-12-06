@@ -8,9 +8,9 @@ const config: CapacitorConfig = {
     // Nexora uses Next.js server features (Auth cookies, middleware and server actions),
     // so the Android shell loads the deployed HTTPS application rather than exporting
     // an incomplete static copy of the banking experience.
-    url: "https://nexora-bank-masksms-projects.vercel.app",
+    url: "https://nexora-bank.vercel.app",
     cleartext: false,
-    allowNavigation: ["nexora-bank-masksms-projects.vercel.app"],
+    allowNavigation: ["nexora-bank.vercel.app"],
   },
 };
 
