@@ -31,10 +31,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
   ]);
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   const availableAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (account.closed_at && new Date(account.closed_at).getTime() >= cutoff));
-  const checking = availableAccounts.filter(account => account.account_type === "checking");
-  const primary = checking.find(account => account.id === profile?.dashboard_account_id)
-    ?? checking.find(account => account.status === "active")
-    ?? checking[0]
+  const primary = availableAccounts.find(account => account.id === profile?.dashboard_account_id)
     ?? availableAccounts.find(account => account.status === "active")
     ?? availableAccounts[0]
     ?? null;
