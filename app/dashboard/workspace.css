@@ -485,3 +485,24 @@ html[data-theme="dark"] .transaction-row,
 html[data-theme="dark"] .notification-row,
 html[data-theme="dark"] .security-device-list article,
 html[data-theme="dark"] .mfa-factor {border-color:#304238!important}
+
+
+/* Profile picture controls inside the Preferences dialog */
+.profile-photo-settings{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 22px;padding:18px;border:1px solid #e1ebe3;border-radius:14px;background:linear-gradient(135deg,#fbfdfb,#f2f7f3)}
+.profile-photo-settings-preview{display:grid;place-items:center;width:76px;height:76px;overflow:hidden;border:1px solid #d6e4d9;border-radius:50%;background:#e7f0e9;color:#47745d;box-shadow:0 6px 18px rgba(25,75,49,.08)}
+.profile-photo-settings-preview img{width:100%;height:100%;object-fit:cover}
+.profile-photo-settings-copy{display:grid;gap:5px;min-width:0}
+.profile-photo-settings-copy strong{color:#294b3b;font-size:14px}
+.profile-photo-settings-copy span{color:#718278;font-size:11px;line-height:1.55}
+.profile-photo-settings-copy small{color:#94a198;font-size:9px}
+.profile-photo-settings-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+.profile-photo-settings-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border:1px solid #d8e5db;border-radius:9px;background:#174d40;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.profile-photo-settings-actions button.profile-photo-delete{background:#fff;color:#a34f48;border-color:#ead8d5}
+.profile-photo-settings-actions button:disabled{opacity:.6;cursor:wait}
+.profile-photo-settings-error{grid-column:1/-1;margin:0;color:#b45345;font-size:11px;line-height:1.5}
+html[data-theme="dark"] .profile-photo-settings{background:#17231d;border-color:#304238}
+html[data-theme="dark"] .profile-photo-settings-copy strong{color:#e4ece6}
+html[data-theme="dark"] .profile-photo-settings-copy span{color:#b1c0b5}
+html[data-theme="dark"] .profile-photo-settings-preview{background:#22352a;border-color:#405849;color:#b7d6c1}
+html[data-theme="dark"] .profile-photo-settings-actions button.profile-photo-delete{background:#261c1b;color:#e6aaa2;border-color:#573b37}
+@media(max-width:520px){.profile-photo-settings{grid-template-columns:64px minmax(0,1fr);gap:11px;padding:14px}.profile-photo-settings-preview{width:64px;height:64px}.profile-photo-settings-actions{flex-direction:column}.profile-photo-settings-actions button{width:100%}}
