@@ -10,6 +10,7 @@ import { updateProfile } from "../actions";
 import IdentityDocuments from "./identity-documents";
 import SettingsPopupSection from "./settings-popup-section";
 import ThemeToggle from "./theme-toggle";
+import ProfilePhotoSettings from "@/components/profile-photo-settings";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ error?: string; success?: string }> };
@@ -31,13 +32,14 @@ export default async function SettingsPage({ searchParams }: Props) {
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: documents }, { data: verification }, { data: attempts }, params] = await Promise.all([
-    supabase.from("profiles").select("first_name,last_name,display_name,phone,date_of_birth,country_code,address_line1,address_line2,city,region,postal_code,preferred_timezone,preferred_language").eq("user_id", user.id).maybeSingle(),
+    supabase.from("profiles").select("first_name,last_name,display_name,phone,date_of_birth,country_code,address_line1,address_line2,city,region,postal_code,preferred_timezone,preferred_language,avatar_path").eq("user_id", user.id).maybeSingle(),
     supabase.from("identity_documents").select("id,document_type,file_name,review_status,rejection_reason,uploaded_at").eq("user_id", user.id).order("uploaded_at", { ascending: false }),
     supabase.from("customer_verifications").select("status,rejection_reason,submitted_at,reviewed_at").eq("user_id", user.id).maybeSingle(),
     supabase.from("identity_verification_attempts").select("id,identity_document_id,provider,provider_reference,provider_launch_url,status,result_summary,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
     searchParams,
   ]);
   const displayName = profile?.display_name || [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
+  const avatarUrl = profile?.avatar_path ? supabase.storage.from("profile-photos").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const completionFields = [profile?.first_name, profile?.last_name, profile?.phone, profile?.date_of_birth, profile?.country_code, profile?.address_line1, profile?.city, profile?.region];
   const completedFields = completionFields.filter((value) => Boolean(String(value ?? "").trim())).length;
   const completionPercent = Math.round(completedFields / completionFields.length * 100);
@@ -103,7 +105,7 @@ export default async function SettingsPage({ searchParams }: Props) {
           <section className="workspace-panel settings-panel"><div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("IDENTITY RECORDS")}</span><h2>{t("Documents")}</h2></div><span className="workspace-count">{documents?.length ?? 0} {t("uploaded")}</span></div><IdentityDocuments userId={user.id} locale={locale} initialDocuments={(documents??[]) as Array<{id:string;document_type:"passport"|"national_id"|"drivers_license";file_name:string;review_status:"submitted"|"under_review"|"verified"|"rejected";rejection_reason:string|null;uploaded_at:string}>} initialAttempts={(attempts??[]) as Array<{id:string;identity_document_id:string;provider:string;provider_reference:string|null;provider_launch_url:string|null;status:string;result_summary:string|null;created_at:string}>}/></section>
         </SettingsPopupSection>
 
-        <SettingsPopupSection title={t("Preferences")} description={t("Choose your display language and regional format.")} icon={<Languages size={18}/>}>
+        <SettingsPopupSection title={t("Preferences")} description={t("Choose your display language and regional format.")} icon={<Languages size={18}/>}>\n          <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("PROFILE PICTURE")}</span><h2>{t("Profile picture")}</h2></div></div>\n          <ProfilePhotoSettings userId={user.id} initialUrl={avatarUrl} locale={locale}/>\n          <div className="workspace-panel-heading theme-section-heading"><div><span className="workspace-kicker">{t("REGIONAL PREFERENCES")}</span><h2>{t("Display language")}</h2></div></div>
           <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("REGIONAL PREFERENCES")}</span><h2>{t("Display language")}</h2></div></div>
           <form action={updateProfile} className="transfer-form settings-form"><div className="settings-form-grid">
             <label className="settings-span-two">{t("Display language")}<select name="preferred_language" defaultValue={profile?.preferred_language || "auto"}>
