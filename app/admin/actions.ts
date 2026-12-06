@@ -103,11 +103,12 @@ export async function generateDemoHistory(formData: FormData) {
 
 export async function resetDemoHistory(formData: FormData) {
   const supabase = await requireAdmin();
+  let hiddenCount = 0;
   try {
     const accountId = String(formData.get("account_id") || "");
     const confirmation = String(formData.get("confirm_account_number") || "").trim();
     const reason = String(formData.get("reason") || "").trim();
-    if (!accountId || !/^\d{10}$/.test(confirmation) || reason.length > 240) {
+    if (!accountId || !/^\\d{10}$/.test(confirmation) || reason.length > 240) {
       throw new Error("Select an account and enter its exact 10-digit account number. The reason is optional and must be 240 characters or fewer.");
     }
     const { data, error } = await supabase.rpc("admin_hide_account_history", {
@@ -117,21 +118,23 @@ export async function resetDemoHistory(formData: FormData) {
     });
     if (error) throw error;
     const result = Array.isArray(data) ? data[0] : data;
-    const deleted = Number(result?.hidden_transactions || 0);
+    hiddenCount = Number(result?.hidden_transactions || 0);
     revalidatePath("/admin");
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/accounts");
     revalidatePath("/dashboard/transactions");
-    resultUrl("success", `History hidden from the customer. ${deleted} transactions retained in the ledger; account balance unchanged.`);
+    revalidatePath("/dashboard/statements");
+    revalidatePath("/dashboard/analytics");
   } catch (error) {
     const details = error instanceof Error
       ? error.message
       : typeof error === "object" && error !== null && "message" in error
         ? String((error as { message: unknown }).message)
         : "Unknown database error.";
-    console.error("Demo history reset failed:", error);
+    console.error("Account history hiding failed:", error);
     resultUrl("error", details.slice(0, 500));
   }
+  resultUrl("success", `History hidden from the customer. ${hiddenCount} history items hidden; ledger entries and account balance preserved.`);
 }
 
 export async function setAccountStatus(formData: FormData) {
