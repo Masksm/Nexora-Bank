@@ -63,6 +63,11 @@ export default async function AnalyticsPage() {
     : { data: [], error: null };
   if (historyError) failed = true;
 
+  const { data: hiddenHistoryRows, error: hiddenHistoryError } = primary
+    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.id)
+    : { data: [], error: null };
+  if (hiddenHistoryError) failed = true;
+  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
   const ids = [...new Set(entries.map(entry => entry.transaction_id))];
   const transactions: Array<{ id: string; transaction_type: string; status: string; description: string | null; created_at: string; metadata: { customer_hidden_account_ids?: string[] } | null }> = [];
   for (let offset = 0; offset < ids.length && !failed; offset += 300) {
