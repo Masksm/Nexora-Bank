@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -21,6 +22,10 @@ export default function InstallPrompt() {
   const [releaseChecked, setReleaseChecked] = useState(false);
 
   useEffect(() => {
+    // The Capacitor Android app loads this same website inside its WebView.
+    // Do not show a website-install prompt inside the already-installed native app.
+    if (Capacitor.isNativePlatform()) return;
+
     const ua = window.navigator.userAgent;
     const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
       (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
@@ -52,7 +57,7 @@ export default function InstallPrompt() {
             : null;
           if (asset) setNativeRelease({
             downloadUrl: asset.browser_download_url,
-            version: typeof release.tag_name === "string" ? release.tag_name : "Latest version",
+            version: "Latest version",
           });
           setReleaseChecked(true);
         })
