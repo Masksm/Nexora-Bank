@@ -9,6 +9,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - "app/install-prompt.tsx"
+      - "app/native-splash.tsx"
+      - "app/layout.tsx"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -79,6 +81,45 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Configure Nexora native launch splash
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values
+          cat > android/app/src/main/res/drawable/nexora_splash_icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="192dp"
+              android:height="192dp"
+              android:viewportWidth="512"
+              android:viewportHeight="512">
+              <path android:fillColor="#35d3a1" android:pathData="M132,366V146h54l140,145V146h54v220h-52L186,218v148z"/>
+          </vector>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          values = Path("android/app/src/main/res/values")
+          colors = values / "colors.xml"
+          if colors.exists():
+              source = colors.read_text()
+              if "nexora_splash_background" not in source:
+                  source = source.replace("</resources>", '    <color name="nexora_splash_background">#07110f</color>\\n</resources>')
+              colors.write_text(source)
+          else:
+              colors.write_text('<resources><color name="nexora_splash_background">#07110f</color></resources>')
+          styles = values / "styles.xml"
+          source = styles.read_text()
+          launch = re.search(r'<style name="AppTheme\\.NoActionBarLaunch"[^>]*>.*?</style>', source, re.S)
+          replacement = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="windowSplashScreenBackground">@color/nexora_splash_background</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/nexora_splash_icon</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>"""
+          if launch:
+              source = source[:launch.start()] + replacement + source[launch.end():]
+          else:
+              source = source.replace("</resources>", replacement + "\\n</resources>")
+          styles.write_text(source)
+          PY
 
       - name: Configure reliable Maven Central mirror
         run: |
