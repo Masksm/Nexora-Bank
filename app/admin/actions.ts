@@ -117,7 +117,7 @@ export async function resetDemoHistory(formData: FormData) {
     });
     if (error) throw error;
     const result = Array.isArray(data) ? data[0] : data;
-    const deleted = Number(result?.deleted_transactions || 0);
+    const deleted = Number(result?.hidden_transactions || 0);
     revalidatePath("/admin");
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/accounts");
@@ -140,7 +140,7 @@ export async function setAccountStatus(formData: FormData) {
     const accountId = String(formData.get("account_id") || "");
     const status = String(formData.get("status") || "");
     const reason = String(formData.get("reason") || "").trim();
-    if (!accountId || !["active", "frozen", "blocked"].includes(status) || reason.length < 8) {
+    if (!accountId || !["active", "frozen", "blocked"].includes(status) || reason.length > 240) {
       throw new Error("Choose an account and status. The optional reason must be 240 characters or fewer.");
     }
     const { error } = await supabase.rpc("admin_set_account_status", {
