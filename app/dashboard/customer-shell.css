@@ -403,3 +403,13 @@ html[data-theme="dark"] .receipt-detail-grid>div{border-bottom-color:#304238}
 .nexora-route-loading-card span:last-child{font-size:12px;color:var(--nx-muted,#718078)}
 @keyframes nexora-spin{to{transform:rotate(360deg)}}
 @keyframes nexora-loading-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+
+.frozen-account-overlay{position:fixed;z-index:9500;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,22,16,.62);backdrop-filter:blur(5px)}
+.frozen-account-dialog{width:min(100%,430px);display:flex;align-items:center;flex-direction:column;gap:12px;padding:30px 25px;border:1px solid var(--nx-line,#e2e9e4);border-radius:20px;background:var(--nx-card,#fff);box-shadow:0 24px 80px rgba(0,0,0,.24);text-align:center}
+.frozen-account-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#fff2df;color:#a65c16}
+.frozen-account-dialog h2{margin:0;color:var(--nx-ink,#172b25);font-size:22px;letter-spacing:-.5px}
+.frozen-account-dialog p{margin:0;color:var(--nx-muted,#718078);font-size:13px;line-height:1.65}
+.frozen-account-dialog>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;margin-top:8px}
+.frozen-account-dialog a,.frozen-account-dialog button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 15px;border:1px solid var(--nx-line,#dce5df);border-radius:10px;background:transparent;color:var(--nx-ink,#172b25);font-size:12px;font-weight:700;text-decoration:none}
+.frozen-account-dialog a{background:#173d2e;border-color:#173d2e;color:#fff}
