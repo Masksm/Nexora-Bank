@@ -23,10 +23,7 @@ export default async function TransactionsPage() {
   ]);
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   const availableAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (account.closed_at && new Date(account.closed_at).getTime() >= cutoff));
-  const checkingAccounts = availableAccounts.filter(account => account.account_type === "checking");
-  const primary = checkingAccounts.find(account => account.id === profile?.dashboard_account_id)
-    ?? checkingAccounts.find(account => account.status === "active")
-    ?? checkingAccounts[0]
+  const primary = availableAccounts.find(account => account.id === profile?.dashboard_account_id)
     ?? availableAccounts.find(account => account.status === "active")
     ?? availableAccounts[0]
     ?? null;
@@ -56,11 +53,16 @@ export default async function TransactionsPage() {
   }
 
   const transactionIds = [...new Set(allEntries.map((entry) => entry.transaction_id))];
-  const { data: hiddenHistoryRows, error: hiddenHistoryError } = primary
-    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.id)
-    : { data: [], error: null };
-  if (hiddenHistoryError) entriesError = hiddenHistoryError;
-  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
+  const hiddenHistoryIds = new Set<string>();
+  if (primary && transactionIds.length) {
+    for (let offset = 0; offset < transactionIds.length; offset += 300) {
+      const batch = transactionIds.slice(offset, offset + 300);
+      const { data, error } = await supabase.from("account_history_hidden_transactions")
+        .select("transaction_id").eq("account_id", primary.id).in("transaction_id", batch);
+      if (error) { entriesError = error; break; }
+      for (const row of data ?? []) hiddenHistoryIds.add(row.transaction_id);
+    }
+  }
   const allTransactions: Array<{
     id: string; reference: string; transaction_type: string; status: string;
     description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; customer_hidden_account_ids?: string[]; account_currency_switch?: boolean; account_consolidation?: boolean; destination_amount_minor?: number; destination_currency?: string } | null;
