@@ -915,6 +915,24 @@ Object.assign(interfaceLabelTranslations.es, {"declined":"Rechazado"});
 Object.assign(interfaceLabelTranslations.fr, {"declined":"Refusé"});
 Object.assign(interfaceLabelTranslations.pt, {"declined":"Recusado"});
 Object.assign(interfaceLabelTranslations.de, {"declined":"Abgelehnt"});
+
+Object.assign(dashboardLabels.es, {
+ "Loading page…":"Cargando página…","Loading your Nexora page":"Cargando tu página de Nexora","Please wait while your account information is prepared.":"Espera mientras preparamos la información de tu cuenta.",
+ "Change profile photo":"Cambiar foto de perfil","Profile photo":"Foto de perfil","Choose a JPG, PNG, WEBP or GIF image.":"Elige una imagen JPG, PNG, WEBP o GIF.","Profile photos must be 5 MB or smaller.":"Las fotos de perfil deben pesar 5 MB o menos.","Your profile photo could not be uploaded. Please try again.":"No se pudo subir tu foto de perfil. Inténtalo de nuevo.","Your photo was uploaded, but your profile could not be updated. Please try again.":"La foto se subió, pero no se pudo actualizar tu perfil. Inténtalo de nuevo."
+});
+Object.assign(dashboardLabels.fr, {
+ "Loading page…":"Chargement de la page…","Loading your Nexora page":"Chargement de votre page Nexora","Please wait while your account information is prepared.":"Veuillez patienter pendant la préparation des informations de votre compte.",
+ "Change profile photo":"Modifier la photo de profil","Profile photo":"Photo de profil","Choose a JPG, PNG, WEBP or GIF image.":"Choisissez une image JPG, PNG, WEBP ou GIF.","Profile photos must be 5 MB or smaller.":"Les photos de profil doivent faire 5 Mo maximum.","Your profile photo could not be uploaded. Please try again.":"Impossible de téléverser votre photo de profil. Veuillez réessayer.","Your photo was uploaded, but your profile could not be updated. Please try again.":"La photo a été téléversée, mais votre profil n’a pas pu être mis à jour. Veuillez réessayer."
+});
+Object.assign(dashboardLabels.pt, {
+ "Loading page…":"Carregando página…","Loading your Nexora page":"Carregando sua página Nexora","Please wait while your account information is prepared.":"Aguarde enquanto preparamos as informações da sua conta.",
+ "Change profile photo":"Alterar foto do perfil","Profile photo":"Foto do perfil","Choose a JPG, PNG, WEBP or GIF image.":"Escolha uma imagem JPG, PNG, WEBP ou GIF.","Profile photos must be 5 MB or smaller.":"As fotos do perfil devem ter até 5 MB.","Your profile photo could not be uploaded. Please try again.":"Não foi possível enviar sua foto do perfil. Tente novamente.","Your photo was uploaded, but your profile could not be updated. Please try again.":"Sua foto foi enviada, mas não foi possível atualizar seu perfil. Tente novamente."
+});
+Object.assign(dashboardLabels.de, {
+ "Loading page…":"Seite wird geladen…","Loading your Nexora page":"Ihre Nexora-Seite wird geladen","Please wait while your account information is prepared.":"Bitte warten Sie, während Ihre Kontoinformationen vorbereitet werden.",
+ "Change profile photo":"Profilfoto ändern","Profile photo":"Profilfoto","Choose a JPG, PNG, WEBP or GIF image.":"Wählen Sie ein JPG-, PNG-, WEBP- oder GIF-Bild.","Profile photos must be 5 MB or smaller.":"Profilfotos dürfen höchstens 5 MB groß sein.","Your profile photo could not be uploaded. Please try again.":"Ihr Profilfoto konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.","Your photo was uploaded, but your profile could not be updated. Please try again.":"Ihr Foto wurde hochgeladen, aber Ihr Profil konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+});
+
 export function pageText(locale: SupportedLocale, value: string): string {
   const exact = dashboardLabels[locale]?.[value]
     ?? identityUiTranslations[locale]?.[value]
