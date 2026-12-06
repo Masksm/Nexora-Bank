@@ -116,14 +116,12 @@
 }
 
 
-.dashboard-welcome-identity{display:flex;align-items:center;gap:14px;min-width:0}
-.nexora-profile-photo{display:grid;justify-items:center;gap:5px;flex:0 0 auto}
-.nexora-profile-photo-button{position:relative;display:grid;place-items:center;width:54px;height:54px;overflow:hidden;padding:0;border:1px solid #dce7df;border-radius:50%;background:#edf4ef;color:#47745d;cursor:pointer}
-.nexora-profile-photo-button img{width:100%;height:100%;object-fit:cover}
-.nexora-profile-photo-button:disabled{opacity:.7;cursor:wait}
-.nexora-profile-photo-camera{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:21px;height:21px;border:2px solid #fff;border-radius:50%;background:#174d40;color:#fff}
-.nexora-profile-photo-caption{color:#87958d;font-size:8px;font-weight:600}
-.nexora-profile-photo-error{max-width:180px;color:#b45345;font-size:9px;text-align:center}
-.nexora-profile-photo-spin{animation:nexora-profile-spin .8s linear infinite}
-@keyframes nexora-profile-spin{to{transform:rotate(360deg)}}
-@media(max-width:650px){.dashboard-welcome-identity{gap:11px}.nexora-profile-photo-button{width:48px;height:48px}}
+.dashboard-welcome-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.nexora-profile-avatar{position:relative;display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;overflow:hidden;border:1px solid #d6e5da;border-radius:50%;background:linear-gradient(145deg,#f0f6f1,#dfece2);color:#47745d;box-shadow:0 5px 16px rgba(25,75,49,.10)}
+.nexora-profile-avatar:after{position:absolute;inset:4px;border:1px solid rgba(255,255,255,.75);border-radius:50%;content:"";pointer-events:none}
+.nexora-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.dashboard-welcome-identity>div:last-child{min-width:0}
+.dashboard-welcome-identity>div:last-child p{margin-bottom:6px}
+.dashboard-welcome-identity>div:last-child h2{margin-bottom:5px}
+.dashboard-welcome-identity>div:last-child>span{display:block;line-height:1.5}
+@media(max-width:650px){.dashboard-welcome-identity{gap:12px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}}.nexora-profile-photo-button{width:48px;height:48px}}
