@@ -33,3 +33,34 @@
   .auth-panel > .brand { margin-bottom: 48px; }
   .auth-aside { display: none; }
 }
+
+
+/* Visible, accessible progress feedback for authentication submissions */
+@keyframes nexora-submit-spin { to { transform: rotate(360deg); } }
+.nexora-submit-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: nexora-submit-spin .7s linear infinite;
+  vertical-align: -2px;
+  margin-right: 9px;
+}
+.auth-submit:disabled,
+.mfa-challenge-card button:disabled {
+  opacity: .72;
+  cursor: wait;
+}
+.mfa-progress {
+  min-height: 1.2em;
+  margin: 12px 0 0;
+  color: #708078;
+  font-size: 12px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexora-submit-spinner { animation-duration: 1.8s; }
+}
