@@ -56,6 +56,11 @@ export default async function TransactionsPage() {
   }
 
   const transactionIds = [...new Set(allEntries.map((entry) => entry.transaction_id))];
+  const { data: hiddenHistoryRows, error: hiddenHistoryError } = primary
+    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.id)
+    : { data: [], error: null };
+  if (hiddenHistoryError) entriesError = hiddenHistoryError;
+  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
   const allTransactions: Array<{
     id: string; reference: string; transaction_type: string; status: string;
     description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; customer_hidden_account_ids?: string[]; account_currency_switch?: boolean; account_consolidation?: boolean; destination_amount_minor?: number; destination_currency?: string } | null;
