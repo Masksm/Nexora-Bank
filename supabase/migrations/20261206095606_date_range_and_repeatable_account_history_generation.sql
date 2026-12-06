@@ -350,3 +350,8 @@ BEGIN
 END;
 $function$
 ;
+
+REVOKE ALL ON FUNCTION private.admin_generate_demo_history_range(uuid,bigint,date,date,integer) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION private.admin_generate_demo_history_profiled_range(uuid,bigint,date,date,integer,text,text,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.admin_generate_demo_history_range(uuid,bigint,date,date,integer,text,text,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.admin_generate_demo_history_range(uuid,bigint,date,date,integer,text,text,text) TO authenticated;
