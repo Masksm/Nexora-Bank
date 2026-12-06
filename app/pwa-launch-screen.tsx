@@ -19,13 +19,12 @@ export default function PwaLaunchScreen() {
 
     document.body.classList.add("nexora-pwa-standalone");
     let finished = false;
-    let fallback: ReturnType<typeof setTimeout> | undefined;
     let removeTimer: ReturnType<typeof setTimeout> | undefined;
 
     const revealApp = () => {
       if (finished) return;
       finished = true;
-      if (fallback) clearTimeout(fallback);
+      clearTimeout(fallback);
       screen.classList.add("is-leaving");
       removeTimer = setTimeout(() => {
         screen.remove();
@@ -33,7 +32,7 @@ export default function PwaLaunchScreen() {
       }, 650);
     };
 
-    fallback = setTimeout(revealApp, 12000);
+    const fallback = setTimeout(revealApp, 12000);
     if (document.readyState === "complete") {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         removeTimer = setTimeout(revealApp, 420);
@@ -43,7 +42,7 @@ export default function PwaLaunchScreen() {
     }
 
     return () => {
-      if (fallback) clearTimeout(fallback);
+      clearTimeout(fallback);
       if (removeTimer) clearTimeout(removeTimer);
       window.removeEventListener("load", revealApp);
     };
