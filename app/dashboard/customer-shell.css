@@ -413,3 +413,27 @@ html[data-theme="dark"] .receipt-detail-grid>div{border-bottom-color:#304238}
 .frozen-account-dialog>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;margin-top:8px}
 .frozen-account-dialog a,.frozen-account-dialog button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 15px;border:1px solid var(--nx-line,#dce5df);border-radius:10px;background:transparent;color:var(--nx-ink,#172b25);font-size:12px;font-weight:700;text-decoration:none}
 .frozen-account-dialog a{background:#173d2e;border-color:#173d2e;color:#fff}
+
+
+/* Dark surfaces for customer overlays, forms and transaction controls */
+html[data-theme="dark"] .transfer-review-fullscreen-panel,
+html[data-theme="dark"] .analytics-currency-filter select,
+html[data-theme="dark"] .transfer-mode-switch>button.active,
+html[data-theme="dark"] .recipient-entry-mode>button.active {
+ background:#17231d!important;color:#e4ece6!important;border-color:#3a5143!important;
+}
+html[data-theme="dark"] .transfer-form input,
+html[data-theme="dark"] .transfer-form select,
+html[data-theme="dark"] .international-transfer-grid input,
+html[data-theme="dark"] .international-transfer-grid select,
+html[data-theme="dark"] .international-transfer-actions input,
+html[data-theme="dark"] .external-transfer-submit-form input:not([type=hidden]) {
+ background:#101a15!important;color:#e4ece6!important;border-color:#3a5143!important;
+}
+html[data-theme="dark"] .receipt-reason,
+html[data-theme="dark"] .receipt-outcome,
+html[data-theme="dark"] .receipt-outcome.is-pending,
+html[data-theme="dark"] .receipt-outcome.is-declined,
+html[data-theme="dark"] .frozen-account-icon {
+ background:#203128!important;color:#e4ece6!important;border-color:#3a5143!important;
+}
