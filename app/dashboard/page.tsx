@@ -108,10 +108,17 @@ export default async function DashboardPage() {
   const { data: currencyHistory, error: currencyHistoryError } = primary
     ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.account_id })
     : { data: [], error: null };
-  const { data: hiddenHistoryRows } = primary
-    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.account_id)
-    : { data: [] };
-  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
+  const hiddenHistoryIds = new Set<string>();
+  let hiddenHistoryError: unknown = null;
+  if (primary && transactionIds.length) {
+    for (let offset = 0; offset < transactionIds.length; offset += 300) {
+      const batch = transactionIds.slice(offset, offset + 300);
+      const { data, error } = await supabase.from("account_history_hidden_transactions")
+        .select("transaction_id").eq("account_id", primary.account_id).in("transaction_id", batch);
+      if (error) { hiddenHistoryError = error; break; }
+      for (const row of data ?? []) hiddenHistoryIds.add(row.transaction_id);
+    }
+  }
   const customerTransactions = (transactions ?? []).filter(transaction =>
     !isNonCustomerActivity(transaction.transaction_type) && !hiddenHistoryIds.has(transaction.id)
     && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.account_id))
@@ -151,7 +158,7 @@ export default async function DashboardPage() {
     .filter(entry => !primary || entry.currency === primary.currency);
   const moneyIn = monthEntries.reduce((sum, entry) => sum + Math.max(0, entry.amount_minor), 0);
   const moneyOut = monthEntries.reduce((sum, entry) => sum + Math.max(0, -entry.amount_minor), 0);
-  const activityError = Boolean(entriesError || transactionsError || externalRequestsError || currencyHistoryError);
+  const activityError = Boolean(entriesError || transactionsError || externalRequestsError || currencyHistoryError || hiddenHistoryError);
 
   return (
     <div className="dashboard-shell">
