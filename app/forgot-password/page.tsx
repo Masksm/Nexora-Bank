@@ -58,7 +58,7 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
             <input id="password" name="password" type="password" minLength={10} autoComplete="new-password" required />
             <label htmlFor="confirmPassword">Confirm new password</label>
             <input id="confirmPassword" name="confirmPassword" type="password" minLength={10} autoComplete="new-password" required />
-            <button className="auth-submit" type="submit">Update password <span>↗</span></button>
+            <PendingSubmitButton pendingText="Updating password…">Update password <span>↗</span></PendingSubmitButton>
           </form>
         )}
         <p className="auth-switch"><Link href="/login">Return to sign in</Link></p>
