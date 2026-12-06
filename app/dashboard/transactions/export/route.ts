@@ -48,12 +48,16 @@ export async function GET() {
     : { data: [], error: null };
   if (transactionError) return new Response("Unable to load transactions", { status: 500 });
 
+  const { data: hiddenHistoryRows, error: hiddenHistoryError } = await supabase
+    .from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.id);
+  if (hiddenHistoryError) return new Response("Unable to load account history visibility", { status: 500 });
+  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
   const txMap = new Map((transactions ?? []).map(transaction => [transaction.id, transaction]));
   const rows = [
     ["Date","Account Number","Description","Reference","Type","Status","Amount","Currency"],
     ...(entries ?? []).flatMap(entry => {
       const transaction = txMap.get(entry.transaction_id);
-      if (!transaction || transaction.status !== "posted" || isNonCustomerActivity(transaction.transaction_type)) return [];
+      if (!transaction || hiddenHistoryIds.has(transaction.id) || transaction.status !== "posted" || isNonCustomerActivity(transaction.transaction_type)) return [];
       const converted = convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []);
       if (converted.currency !== currentCurrency) return [];
       const metadata = transaction.metadata as { review_required?: boolean } | null;
