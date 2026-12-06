@@ -34,7 +34,7 @@ export async function adjustBalance(formData: FormData) {
     const direction = String(formData.get("direction") || "");
     const amountMinor = amountToMinor(formData.get("amount"));
     const reason = String(formData.get("reason") || "").trim();
-    if (!accountId || !["credit", "debit"].includes(direction) || reason.length < 8) {
+    if (!accountId || !["credit", "debit"].includes(direction) || reason.length > 240) {
       throw new Error("Choose an account, direction and a reason of at least 8 characters.");
     }
     const { error } = await supabase.rpc("admin_adjust_balance", {
@@ -62,21 +62,23 @@ export async function generateDemoHistory(formData: FormData) {
   try {
     const accountId = String(formData.get("account_id") || "");
     const targetMinor = amountToMinor(formData.get("target_amount"));
-    const startYear = Number(formData.get("start_year") || 2019);
+    const startDate = String(formData.get("start_date") || "");
+    const endDate = String(formData.get("end_date") || "");
     const transactionCount = Number(formData.get("transactions") || 100);
     const gender = String(formData.get("gender") || "unspecified");
     const ageGroup = String(formData.get("age_group") || "25_34");
     const lifestyle = String(formData.get("lifestyle") || "balanced");
-    if (!accountId || !Number.isInteger(startYear) || !Number.isInteger(transactionCount) || transactionCount < 3 || transactionCount > 400
+    if (!accountId || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || startDate > endDate || !Number.isInteger(transactionCount) || transactionCount < 3 || transactionCount > 400
         || !["male", "female", "unspecified"].includes(gender)
         || !["18_24", "25_34", "35_44", "45_54", "55_plus"].includes(ageGroup)
         || !["student", "early_career", "professional", "business_owner", "family", "retired", "balanced"].includes(lifestyle)) {
-      throw new Error("Check the selected account, customer profile, start year and activity count.");
+      throw new Error("Check the selected account, customer profile, date range and activity count.");
     }
-    const { error } = await supabase.rpc("admin_generate_demo_history", {
+    const { error } = await supabase.rpc("admin_generate_demo_history_range", {
       p_account_id: accountId,
       p_target_balance_minor: targetMinor,
-      p_start_year: startYear,
+      p_start_date: startDate,
+      p_end_date: endDate,
       p_pairs: transactionCount,
       p_gender: gender,
       p_age_group: ageGroup,
@@ -96,7 +98,7 @@ export async function generateDemoHistory(formData: FormData) {
     console.error("Demo history generation failed:", error);
     resultUrl("error", details.slice(0, 500));
   }
-  resultUrl("success", "Account activity generated. The account balance matches the target.");
+  resultUrl("success", "Account activity generated for the selected date range and appended to existing history.");
 }
 
 export async function resetDemoHistory(formData: FormData) {
@@ -105,10 +107,10 @@ export async function resetDemoHistory(formData: FormData) {
     const accountId = String(formData.get("account_id") || "");
     const confirmation = String(formData.get("confirm_account_number") || "").trim();
     const reason = String(formData.get("reason") || "").trim();
-    if (!accountId || !/^\d{10}$/.test(confirmation) || reason.length < 8 || reason.length > 240) {
-      throw new Error("Select an account, enter its exact 10-digit account number, and provide a reason of at least 8 characters.");
+    if (!accountId || !/^\d{10}$/.test(confirmation) || reason.length > 240) {
+      throw new Error("Select an account and enter its exact 10-digit account number. The reason is optional and must be 240 characters or fewer.");
     }
-    const { data, error } = await supabase.rpc("admin_reset_demo_history", {
+    const { data, error } = await supabase.rpc("admin_hide_account_history", {
       p_account_id: accountId,
       p_confirm_account_number: confirmation,
       p_reason: reason,
@@ -120,7 +122,7 @@ export async function resetDemoHistory(formData: FormData) {
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/accounts");
     revalidatePath("/dashboard/transactions");
-    resultUrl("success", `History cleared. Removed ${deleted} eligible transactions and returned the account balance to zero.`);
+    resultUrl("success", `History hidden from the customer. ${deleted} transactions retained in the ledger; account balance unchanged.`);
   } catch (error) {
     const details = error instanceof Error
       ? error.message
@@ -139,10 +141,10 @@ export async function setAccountStatus(formData: FormData) {
     const status = String(formData.get("status") || "");
     const reason = String(formData.get("reason") || "").trim();
     if (!accountId || !["active", "frozen", "blocked"].includes(status) || reason.length < 8) {
-      throw new Error("Choose an account and status, and provide a reason of at least 8 characters.");
+      throw new Error("Choose an account and status. The optional reason must be 240 characters or fewer.");
     }
     const { error } = await supabase.rpc("admin_set_account_status", {
-      p_account_id: accountId, p_status: status, p_reason: reason,
+      p_account_id: accountId, p_status: status, p_reason: reason || null,
     });
     if (error) throw error;
     revalidatePath("/admin");
