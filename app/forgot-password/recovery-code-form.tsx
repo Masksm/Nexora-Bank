@@ -38,7 +38,8 @@ export default function RecoveryCodeForm({ expiresAt }: Props) {
       <p className="auth-intro" aria-live="polite">
         Code expires in <strong>{minutes}:{seconds}</strong>. Only the newest code emailed to you can be used.
       </p>
-      <button className="auth-submit" type="submit" disabled={isSubmitting}>
+      <button className="auth-submit" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+        {isSubmitting && <span aria-hidden="true" className="nexora-submit-spinner" />}
         {isSubmitting ? "Verifying code..." : "Verify code"} <span>↗</span>
       </button>
     </form>
