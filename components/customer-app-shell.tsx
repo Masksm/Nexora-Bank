@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { FloatingSupportButton } from "@/components/floating-support-button";
 import {
   Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight, Headset,
@@ -41,10 +41,12 @@ function isActive(pathname: string, href: string) {
 
 export function CustomerAppShell({ children, locale }: { children: ReactNode; locale: SupportedLocale }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const t = (value: string) => pageText(locale, value);
-  useEffect(() => { setMenuOpen(false); setPendingPath(null); }, [pathname, locale]);
+  useEffect(() => { setMenuOpen(false); setPendingPath(null); }, [pathname, queryString, locale]);
 
   function handleNavigationClick(event: MouseEvent<HTMLDivElement>) {
     if (pendingPath || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -52,8 +54,8 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
     const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
     if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
     const destination = new URL(anchor.href, window.location.href);
-    if (destination.origin !== window.location.origin || destination.pathname === pathname) return;
-    setPendingPath(destination.pathname);
+    if (destination.origin !== window.location.origin || (destination.pathname === pathname && destination.search === (queryString ? `?${queryString}` : ""))) return;
+    setPendingPath(destination.pathname + destination.search);
   }
 
   const navLink = (item: NavItem, compact = false) => {
