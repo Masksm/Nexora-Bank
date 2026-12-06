@@ -56,6 +56,11 @@ export default async function StatementsPage({searchParams}:Props){
       if(!data||data.length<1000)break;
     }
   }
+  const {data:hiddenHistoryRows,error:hiddenHistoryError}=primary
+    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id",primary.id)
+    : {data:[],error:null};
+  if(hiddenHistoryError)failed=true;
+  const hiddenHistoryIds=new Set((hiddenHistoryRows??[]).map(r=>r.transaction_id));
   const txIds=[...new Set(entries.map(e=>e.transaction_id))];
   const transactions:Array<{id:string;reference:string;transaction_type:string;status:string;description:string|null;created_at:string;metadata:{customer_hidden_account_ids?:string[];review_decision?:string}|null}>=[];
   for(let offset=0;offset<txIds.length&&!failed;offset+=300){
