@@ -55,8 +55,8 @@ export default function PwaLaunchScreen() {
         <div className="nexora-pwa-launch-brand">
           <img src="/nexora-icon-512.png" alt="" width="88" height="88" />
           <strong>NEXORA</strong>
+          <span className="nexora-pwa-launch-caption">BANKING, MADE CLEAR</span>
         </div>
-        <span className="nexora-pwa-launch-caption">BANKING, MADE CLEAR</span>
         <span className="nexora-pwa-launch-progress"><i /></span>
       </div>
     </div>
