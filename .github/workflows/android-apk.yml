@@ -102,13 +102,13 @@ jobs:
           if colors.exists():
               source = colors.read_text()
               if "nexora_splash_background" not in source:
-                  source = source.replace("</resources>", '    <color name="nexora_splash_background">#07110f</color>\\n</resources>')
+                  source = source.replace("</resources>", '    <color name="nexora_splash_background">#07110f</color>\n</resources>')
               colors.write_text(source)
           else:
               colors.write_text('<resources><color name="nexora_splash_background">#07110f</color></resources>')
           styles = values / "styles.xml"
           source = styles.read_text()
-          launch = re.search(r'<style name="AppTheme\\.NoActionBarLaunch"[^>]*>.*?</style>', source, re.S)
+          launch = re.search(r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>', source, re.S)
           replacement = """<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
                   <item name="windowSplashScreenBackground">@color/nexora_splash_background</item>
                   <item name="windowSplashScreenAnimatedIcon">@drawable/nexora_splash_icon</item>
@@ -117,7 +117,7 @@ jobs:
           if launch:
               source = source[:launch.start()] + replacement + source[launch.end():]
           else:
-              source = source.replace("</resources>", replacement + "\\n</resources>")
+              source = source.replace("</resources>", replacement + "\n</resources>")
           styles.write_text(source)
           PY
 
