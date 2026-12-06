@@ -124,4 +124,4 @@
 .dashboard-welcome-identity>div:last-child p{margin-bottom:6px}
 .dashboard-welcome-identity>div:last-child h2{margin-bottom:5px}
 .dashboard-welcome-identity>div:last-child>span{display:block;line-height:1.5}
-@media(max-width:650px){.dashboard-welcome-identity{gap:12px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}}.nexora-profile-photo-button{width:48px;height:48px}}
+@media(max-width:650px){.dashboard-welcome-identity{gap:12px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}}
