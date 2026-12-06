@@ -82,8 +82,8 @@ export default async function TransactionsPage() {
   }
 
   const { data: externalRequests, error: externalRequestsError } = await supabase.from("external_transfer_requests")
-    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at")
-    .eq("user_id", user.id).in("status", ["pending", "rejected"]);
+    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,metadata")
+    .eq("user_id", user.id).eq("source_account_id", primary?.id ?? "00000000-0000-0000-0000-000000000000").in("status", ["pending", "rejected"]);
   for (const transaction of allTransactions) {
     if (Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id)) continue;
     if (transaction.transaction_type === "transfer") {
@@ -113,7 +113,7 @@ export default async function TransactionsPage() {
         currency: entry?.currency ?? currentCurrency,
       };
     });
-  for (const request of externalRequests ?? []) {
+  for (const request of (externalRequests ?? []).filter(request => !(Array.isArray(request.metadata?.customer_hidden_account_ids) && primary && request.metadata.customer_hidden_account_ids.includes(primary.id)))) {
     const converted = convertAccountAmountToCurrentCurrency(-Math.abs(Number(request.amount_minor)), request.currency, request.created_at, currencyHistory ?? []);
     if (converted.currency !== currentCurrency) continue;
     history.push({
