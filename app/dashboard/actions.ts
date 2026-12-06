@@ -147,8 +147,8 @@ export async function setDashboardAccount(formData: FormData) {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (accountError || !account) {
-    redirect("/dashboard/accounts?error=Only%20your%20own%20accounts%20can%20be%20shown%20on%20the%20overview.");
+  if (accountError || !account || !["active", "frozen"].includes(account.status)) {
+    redirect("/dashboard/accounts?error=Only%20your%20active%20or%20frozen%20accounts%20can%20be%20shown%20on%20the%20overview.");
   }
 
   const { error } = await supabase.from("profiles")
