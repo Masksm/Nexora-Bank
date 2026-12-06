@@ -19,7 +19,8 @@
     "react": "19.1.2",
     "react-dom": "19.1.2",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/splash-screen": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "22.18.6",
