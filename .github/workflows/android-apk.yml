@@ -38,6 +38,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Prepare Capacitor Android asset directories
+        run: mkdir -p android/app/src/main/assets/public
+
       - name: Sync Capacitor
         run: npx cap sync android
 
