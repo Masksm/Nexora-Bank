@@ -21,9 +21,14 @@ export default async function TransactionsPage() {
     supabase.from("bank_accounts").select("id,account_number,currency,status,account_type").eq("user_id", user.id).eq("is_internal", false),
     supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle(),
   ]);
-  const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
-  const checkingAccounts = activeAccounts.filter(account => account.account_type === "checking");
-  const primary = checkingAccounts.find(account => account.id === profile?.dashboard_account_id) ?? checkingAccounts[0] ?? activeAccounts[0] ?? null;
+  const availableAccounts = accounts ?? [];
+  const checkingAccounts = availableAccounts.filter(account => account.account_type === "checking");
+  const primary = checkingAccounts.find(account => account.id === profile?.dashboard_account_id)
+    ?? checkingAccounts.find(account => account.status === "active")
+    ?? checkingAccounts[0]
+    ?? availableAccounts.find(account => account.status === "active")
+    ?? availableAccounts[0]
+    ?? null;
   const accountIds = primary ? [primary.id] : [];
   const currentCurrency = String(primary?.currency || "USD").trim().toUpperCase();
   const { data: currencyHistory, error: currencyHistoryError } = primary
