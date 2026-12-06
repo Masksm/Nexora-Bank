@@ -29,9 +29,13 @@ export default async function AccountsPage({ searchParams }: Props) {
     .select("account_id,account_number,account_name,nickname,account_type,currency,status,balance_minor")
     .eq("user_id", user.id), supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle()]);
 
-  const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
+  const { data: closureRows } = await supabase.from("bank_accounts").select("id,closed_at").eq("user_id", user.id);
+  const closureById = new Map((closureRows ?? []).map(row => [row.id, row.closed_at]));
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const visibleAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (closureById.get(account.account_id) && new Date(closureById.get(account.account_id) as string).getTime() >= cutoff));
+  const activeAccounts = visibleAccounts.filter(account => account.status === "active");
   const activeCheckingAccounts = activeAccounts.filter(account => account.account_type === "checking");
-  const allCheckingAccounts = (accounts ?? []).filter(account => account.account_type === "checking");
+  const allCheckingAccounts = visibleAccounts.filter(account => account.account_type === "checking");
   const canSwitchPrimaryCurrency = activeCheckingAccounts.length === 1;
   const selectedOverviewAccountId = allCheckingAccounts.some(account => account.account_id === profile?.dashboard_account_id) ? profile?.dashboard_account_id : allCheckingAccounts[0]?.account_id;
   const primaryAccount = allCheckingAccounts.find(account => account.account_id === selectedOverviewAccountId) ?? allCheckingAccounts[0];
@@ -51,10 +55,10 @@ export default async function AccountsPage({ searchParams }: Props) {
       {params.error && <div className="workspace-alert">{params.error}</div>}
       {params.success && <div className="transfer-success">{params.success === "overview" ? t("Overview account updated.") : t("Account nickname updated.")}</div>}
       {error ? <div className="workspace-alert">{t("We couldn’t load your accounts. Please refresh and try again.")}</div> :
-        (accounts ?? []).length === 0 ? <div className="workspace-empty"><Wallet size={25}/><h2>{t("No account yet")}</h2><p>{t("Your checking account will appear here after registration is completed.")}</p></div> : <>
+        visibleAccounts.length === 0 ? <div className="workspace-empty"><Wallet size={25}/><h2>{t("No account yet")}</h2><p>{t("Your checking account will appear here after registration is completed.")}</p></div> : <>
         {activeCheckingAccounts.length > 1 && <AccountConsolidator accounts={activeCheckingAccounts.map(account => ({ account_id: account.account_id, account_number: account.account_number, account_name: account.account_name, currency: account.currency, balance_minor: Number(account.balance_minor ?? 0) }))} primaryAccountId={selectedOverviewAccountId ?? activeCheckingAccounts[0].account_id} locale={locale}/>}
         <section className="account-list">
-          {(accounts ?? []).map((account) => (
+          {visibleAccounts.map((account) => (
             <article className="account-detail-card" key={account.account_id}>
               <div className="account-detail-top"><span className="account-detail-icon"><Wallet size={20}/></span><span className={account.status === "active" ? "account-status" : "account-status inactive"}>{t(account.status)}</span></div>
               <div className="account-detail-name"><span>{t(account.account_type.toLowerCase())} {t("ACCOUNT")}</span><h2>{account.nickname || account.account_name}</h2></div>
