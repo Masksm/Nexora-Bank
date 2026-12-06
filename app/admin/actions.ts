@@ -104,21 +104,27 @@ export async function generateDemoHistory(formData: FormData) {
 export async function resetDemoHistory(formData: FormData) {
   const supabase = await requireAdmin();
   let hiddenCount = 0;
+  let failureMessage = "";
+
   try {
     const accountId = String(formData.get("account_id") || "");
     const confirmation = String(formData.get("confirm_account_number") || "").trim();
     const reason = String(formData.get("reason") || "").trim();
+
     if (!accountId || !/^[0-9]{10}$/.test(confirmation) || reason.length > 240) {
       throw new Error("Select an account and enter its exact 10-digit account number. The reason is optional and must be 240 characters or fewer.");
     }
+
     const { data, error } = await supabase.rpc("admin_hide_account_history", {
       p_account_id: accountId,
       p_confirm_account_number: confirmation,
       p_reason: reason,
     });
     if (error) throw error;
+
     const result = Array.isArray(data) ? data[0] : data;
     hiddenCount = Number(result?.hidden_transactions || 0);
+
     revalidatePath("/admin");
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/accounts");
@@ -126,14 +132,20 @@ export async function resetDemoHistory(formData: FormData) {
     revalidatePath("/dashboard/statements");
     revalidatePath("/dashboard/analytics");
   } catch (error) {
-    const details = error instanceof Error
+    failureMessage = error instanceof Error
       ? error.message
       : typeof error === "object" && error !== null && "message" in error
         ? String((error as { message: unknown }).message)
         : "Unknown database error.";
     console.error("Account history hiding failed:", error);
-    resultUrl("error", details.slice(0, 500));
   }
+
+  // Keep Next.js redirect signals outside the try/catch. redirect() throws
+  // NEXT_REDIRECT internally, which must be handled by the framework.
+  if (failureMessage) {
+    resultUrl("error", failureMessage.slice(0, 500));
+  }
+
   resultUrl("success", `History hidden from the customer. ${hiddenCount} history items hidden; ledger entries and account balance preserved.`);
 }
 
