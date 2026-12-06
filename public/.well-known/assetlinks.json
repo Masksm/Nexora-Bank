@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nexorabank.app",
+      "sha256_cert_fingerprints": [
+        "47:A4:C9:66:25:EE:2C:49:67:C4:F9:5C:49:AA:A2:B8:DC:20:29:DA:1E:42:5A:82:DE:1B:4B:10:54:A6:0A:67"
+      ]
+    }
+  }
+]
