@@ -45,11 +45,27 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Configure reliable Maven Central mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/build.gradle")
+          source = gradle.read_text()
+          mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          if mirror not in source:
+              source = source.replace(
+                  "repositories {",
+                  "repositories {\n        " + mirror,
+              )
+          gradle.write_text(source)
+          print("Configured Google-hosted Maven Central mirror in generated Android Gradle repositories.")
+          PY
+
       - name: Build installable debug APK
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon --max-workers=2 assembleDebug
 
       - name: Upload debug APK for testing
         uses: actions/upload-artifact@v4
@@ -120,7 +136,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew --no-daemon --max-workers=2 assembleRelease
 
       - name: Prepare customer download
         if: steps.signing.outputs.available == 'true'
