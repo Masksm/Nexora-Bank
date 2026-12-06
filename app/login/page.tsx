@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import { signIn } from "@/app/auth/actions";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 
 type Props = { searchParams: Promise<{ error?: string; success?: string; next?: string }> };
 
@@ -25,7 +26,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <input id="email" name="email" type="email" autoComplete="email" placeholder={t("you@example.com")} required />
           <label htmlFor="password">{t("Password")}</label>
           <input id="password" name="password" type="password" autoComplete="current-password" minLength={8} required />
-          <button className="auth-submit" type="submit">{t("Sign in")} <span>↗</span></button>
+          <PendingSubmitButton pendingText="Signing in…">{t("Sign in")} <span>↗</span></PendingSubmitButton>
         </form>
         <p className="auth-switch">{t("New to Nexora?")} <Link href="/register">{t("Create an account")}</Link></p>
         <div className="auth-recovery-card">
