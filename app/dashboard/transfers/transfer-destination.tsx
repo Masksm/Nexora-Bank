@@ -42,8 +42,10 @@ export function TransferDestination({accounts,beneficiaries,locale,preferredAcco
  const [internalReview,setInternalReview]=useState<{transactionId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;submittedAt:string;sourceCurrency:string;destinationAmountMinor:number;destinationCurrency:string;exchangeRate:number;recipientName:string}|null>(null);
  const [externalBusy,setExternalBusy]=useState(false);
  const [externalMessage,setExternalMessage]=useState("");
+ const [showFrozenNotice,setShowFrozenNotice]=useState(false);
  const [externalReview,setExternalReview]=useState<{requestId:string;reference:string;status:"pending"|"approved"|"rejected";reason:string|null;amount:string;recipient:string;bank:string;country:string;submittedAt:string;currency:string}|null>(null);
  const t=(value:string)=>pageText(locale,value),preferredAccount=accounts.find(a=>a.account_id===preferredAccountId)??accounts.find(a=>a.status==="active")??null,preferredAccountRestricted=Boolean(preferredAccount&&(preferredAccount.status==="frozen"||preferredAccount.status==="blocked")),active=accounts.filter(a=>a.status==="active"),selectedSource=active.find(a=>a.account_id===sourceId)??active[0]??null;
+ useEffect(()=>{setShowFrozenNotice(preferredAccountRestricted);},[preferredAccountRestricted]);
  const internalTransactionId=internalReview?.transactionId;
  const internalReviewStatus=internalReview?.status;
  useEffect(()=>{
@@ -172,6 +174,7 @@ export function TransferDestination({accounts,beneficiaries,locale,preferredAcco
   setVerification("");setReviewed(true);
  }
  return (<section className="workspace-panel transfer-destination-panel">
+  {showFrozenNotice&&preferredAccountRestricted&&<div className="frozen-account-overlay" role="dialog" aria-modal="true" aria-labelledby="frozen-account-title"><div className="frozen-account-dialog"><span className="frozen-account-icon"><ShieldCheck size={25}/></span><span className="workspace-kicker">{t("ACCOUNT SECURITY NOTICE")}</span><h2 id="frozen-account-title">{t("Your account has been frozen")}</h2><p>{t("Transfers cannot be made from this account. Your balance and transaction history remain visible. Please contact customer care for assistance.")}</p><div><Link href="/dashboard/help">{t("Contact customer care")} <ArrowUpRight size={15}/></Link><button type="button" onClick={()=>setShowFrozenNotice(false)}>{t("Continue")}</button></div></div></div>}
   <div className="transfer-mode-switch" role="tablist" aria-label={t("Transfer type")}>
    <button type="button" role="tab" aria-selected={mode==="internal"} className={mode==="internal"?"active":""} onClick={()=>setMode("internal")}><Wallet size={16}/><span><strong>{t("Internal transfer")}</strong><small>{t("Send to another Nexora account")}</small></span></button>
    <button type="button" role="tab" aria-selected={mode==="international"} className={mode==="international"?"active":""} onClick={()=>setMode("international")}><Globe2 size={16}/><span><strong>{t("International transfer")}</strong><small>{t("Prepare a transfer to an overseas bank")}</small></span></button>
