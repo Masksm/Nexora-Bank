@@ -153,7 +153,7 @@ export default async function DashboardPage() {
 
         <section className="dashboard-summary-grid">
           <article className="summary-card balance-card">
-            <div className="summary-label">{pt("Available balance")} <Wallet size={17}/></div>
+            <div className="summary-label">{pt(primary && primary.status !== "active" ? "Account balance" : "Available balance")} <Wallet size={17}/></div>
             <div className="summary-amount"><BalanceVisibility value={primary ? money(availableMinor, primary.currency, locale) : "—"} /></div>
             <div className="summary-foot">{primary ? `${primary.nickname || primary.account_name} · ${primary.currency}` : pt("No active account selected")}</div>
           </article>
