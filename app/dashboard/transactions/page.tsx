@@ -18,10 +18,11 @@ export default async function TransactionsPage() {
   if (!user) redirect("/login");
 
   const [{ data: accounts, error: accountError }, { data: profile }] = await Promise.all([
-    supabase.from("bank_accounts").select("id,account_number,currency,status,account_type").eq("user_id", user.id).eq("is_internal", false),
+    supabase.from("bank_accounts").select("id,account_number,currency,status,account_type,closed_at").eq("user_id", user.id).eq("is_internal", false),
     supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle(),
   ]);
-  const availableAccounts = accounts ?? [];
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const availableAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (account.closed_at && new Date(account.closed_at).getTime() >= cutoff));
   const checkingAccounts = availableAccounts.filter(account => account.account_type === "checking");
   const primary = checkingAccounts.find(account => account.id === profile?.dashboard_account_id)
     ?? checkingAccounts.find(account => account.status === "active")
@@ -57,7 +58,7 @@ export default async function TransactionsPage() {
   const transactionIds = [...new Set(allEntries.map((entry) => entry.transaction_id))];
   const allTransactions: Array<{
     id: string; reference: string; transaction_type: string; status: string;
-    description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; account_currency_switch?: boolean; account_consolidation?: boolean; destination_amount_minor?: number; destination_currency?: string } | null;
+    description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; customer_hidden_account_ids?: string[]; account_currency_switch?: boolean; account_consolidation?: boolean; destination_amount_minor?: number; destination_currency?: string } | null;
   }> = [];
   let transactionsError: unknown = null;
   // Chunk .in() requests to avoid oversized PostgREST URLs for long histories.
@@ -84,6 +85,7 @@ export default async function TransactionsPage() {
     .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at")
     .eq("user_id", user.id).in("status", ["pending", "rejected"]);
   for (const transaction of allTransactions) {
+    if (Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id)) continue;
     if (transaction.transaction_type === "transfer") {
       const debit = allEntries.find(entry => entry.transaction_id === transaction.id && Number(entry.amount_minor) < 0);
       if (debit) {
