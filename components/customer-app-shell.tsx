@@ -127,7 +127,7 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
             return (
               <Link key={item.href} href={item.href} onMouseEnter={() => router.prefetch(item.href)} onTouchStart={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
                 <span className="nexora-bottom-icon"><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </Link>
             );
           })}
