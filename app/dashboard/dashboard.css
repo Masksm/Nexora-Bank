@@ -139,3 +139,9 @@
 .dashboard-welcome-identity>div:last-child h2{letter-spacing:-.85px}
 .dashboard-welcome-identity>div:last-child>span{display:block;line-height:1.5}
 @media(max-width:650px){.dashboard-welcome{align-items:flex-start}.dashboard-welcome-identity{gap:13px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}.dashboard-welcome-identity>div:last-child h2{font-size:22px}}
+
+
+/* Customer profile photo: remove decorative rings and borders. */
+.nexora-profile-avatar{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+.nexora-profile-avatar:after{display:none!important}
+.nexora-profile-avatar-inner{border:0!important}
