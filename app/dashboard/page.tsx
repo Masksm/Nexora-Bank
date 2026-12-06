@@ -106,7 +106,14 @@ export default async function DashboardPage() {
   const { data: currencyHistory, error: currencyHistoryError } = primary
     ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.account_id })
     : { data: [], error: null };
-  const customerTransactions = (transactions ?? []).filter(transaction => !isNonCustomerActivity(transaction.transaction_type));
+  const { data: hiddenHistoryRows } = primary
+    ? await supabase.from("account_history_hidden_transactions").select("transaction_id").eq("account_id", primary.account_id)
+    : { data: [] };
+  const hiddenHistoryIds = new Set((hiddenHistoryRows ?? []).map(row => row.transaction_id));
+  const customerTransactions = (transactions ?? []).filter(transaction =>
+    !isNonCustomerActivity(transaction.transaction_type) && !hiddenHistoryIds.has(transaction.id)
+    && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.account_id))
+  );
   const customerTransactionIds = new Set(customerTransactions.map(transaction => transaction.id));
   const transactionById = new Map(customerTransactions.map(transaction => [transaction.id, transaction]));
   const entryByTransaction = new Map<string, { amount_minor: number; currency: string }>();
