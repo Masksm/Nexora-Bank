@@ -10,6 +10,9 @@ on:
       - "package-lock.json"
       - "app/install-prompt.tsx"
       - "app/native-splash.tsx"
+      - "app/native-update-gate.tsx"
+      - "app/layout.tsx"
+      - "package.json"
       - "app/layout.tsx"
       - ".github/workflows/android-apk.yml"
 
@@ -41,6 +44,24 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Set a monotonic Android build number
+        env:
+          ANDROID_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          gradle = Path('android/app/build.gradle')
+          lines = gradle.read_text().splitlines()
+          build = int(os.environ['ANDROID_BUILD_NUMBER'])
+          code = [i for i, line in enumerate(lines) if line.strip().startswith('versionCode ')]
+          name = [i for i, line in enumerate(lines) if line.strip().startswith('versionName ')]
+          if len(code) != 1 or len(name) != 1:
+              raise SystemExit('Could not locate Android versionCode/versionName')
+          lines[code[0]] = '        versionCode ' + str(build)
+          lines[name[0]] = "        versionName '1.0." + str(build) + "'"
+          gradle.write_text('\n'.join(lines) + '\n')
+          PY
       - name: Apply the Nexora PWA icon to Android launcher resources
         run: |
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
@@ -222,8 +243,8 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-${{ github.run_id }}
-          name: Nexora Android ${{ github.run_number }}
+          tag_name: android-${{ github.run_number }}
+          name: Nexora Android 1.0.${{ github.run_number }}
           body: |
             Official signed Nexora Bank Android application.
 
