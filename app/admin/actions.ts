@@ -146,7 +146,7 @@ export async function resetDemoHistory(formData: FormData) {
     resultUrl("error", failureMessage.slice(0, 500));
   }
 
-  resultUrl("success", `History hidden from the customer. ${hiddenCount} history items hidden; ledger entries and account balance preserved.`);
+  resultUrl("success", `Account reset complete. ${hiddenCount} history items hidden and the balance cleared to zero. Original ledger entries were preserved with a balanced adjustment.`);
 }
 
 export async function setAccountStatus(formData: FormData) {
