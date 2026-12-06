@@ -74,8 +74,9 @@ export default async function StatementsPage({searchParams}:Props){
       transaction:{id:r.id,reference:r.reference,transaction_type:"international_transfer",status:"rejected",description:"International transfer to "+r.beneficiary_name,created_at:r.created_at,metadata:null}};
   }).filter(r=>r.currency===currentCurrency);
   const statementRows=[...rows,...declinedRows].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
-  const credits=rows.reduce((s,e)=>s+Math.max(0,Number(e.amount_minor)),0);
-  const debits=rows.reduce((s,e)=>s+Math.max(0,-Number(e.amount_minor)),0);
+  const approvedRows=rows.filter(row=>row.transaction.status==="posted");
+  const credits=approvedRows.reduce((s,e)=>s+Math.max(0,Number(e.amount_minor)),0);
+  const debits=approvedRows.reduce((s,e)=>s+Math.max(0,-Number(e.amount_minor)),0);
   return <main className="workspace-shell statement-shell">
     <header className="workspace-header no-print"><Link href="/dashboard/transactions" className="workspace-back"><ArrowLeft size={16}/> {t("Transactions")}</Link><span className="workspace-overline">{t("NEXORA BANK · STATEMENTS")}</span></header>
     <section className="workspace-intro no-print"><div><span className="workspace-kicker">{t("ACCOUNT RECORDS")}</span><h1>{t("Statements")}</h1><p>{t("Review approved and declined account activity for a selected period.")}</p></div><PrintButton label="Save as PDF"/></section>
