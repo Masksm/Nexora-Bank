@@ -125,3 +125,17 @@
 .dashboard-welcome-identity>div:last-child h2{margin-bottom:5px}
 .dashboard-welcome-identity>div:last-child>span{display:block;line-height:1.5}
 @media(max-width:650px){.dashboard-welcome-identity{gap:12px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}}
+
+
+/* Refined dashboard identity: the avatar is a clean image, not an upload control. */
+.dashboard-welcome{align-items:center}
+.dashboard-welcome-identity{gap:16px}
+.nexora-profile-avatar{position:relative;flex:0 0 58px;width:58px;height:58px;padding:3px;border-radius:50%;background:linear-gradient(145deg,#b9d6c3,#4c8065 58%,#dcebe0);box-shadow:0 5px 18px rgba(28,76,52,.13)}
+.nexora-profile-avatar:after{position:absolute;inset:0;border:1px solid rgba(255,255,255,.58);border-radius:50%;content:"";pointer-events:none}
+.nexora-profile-avatar-inner{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#edf5ef,#dce9df);color:#47745d}
+.nexora-profile-avatar-inner img{display:block;width:100%;height:100%;object-fit:cover}
+.dashboard-welcome-identity>div:last-child{min-width:0}
+.dashboard-welcome-identity>div:last-child p{margin-bottom:5px}
+.dashboard-welcome-identity>div:last-child h2{letter-spacing:-.85px}
+.dashboard-welcome-identity>div:last-child>span{display:block;line-height:1.5}
+@media(max-width:650px){.dashboard-welcome{align-items:flex-start}.dashboard-welcome-identity{gap:13px}.nexora-profile-avatar{flex-basis:52px;width:52px;height:52px}.dashboard-welcome-identity>div:last-child h2{font-size:22px}}
