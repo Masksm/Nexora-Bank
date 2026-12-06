@@ -12,8 +12,6 @@ on:
       - "app/native-splash.tsx"
       - "app/native-update-gate.tsx"
       - "app/layout.tsx"
-      - "package.json"
-      - "app/layout.tsx"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -243,7 +241,7 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-${{ github.run_number }}
+          tag_name: android-v${{ github.run_number }}
           name: Nexora Android 1.0.${{ github.run_number }}
           body: |
             Official signed Nexora Bank Android application.
