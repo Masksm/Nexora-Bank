@@ -4,6 +4,7 @@ import { isLanguagePreference, type SupportedLocale } from "@/lib/locale";
 import PwaRegister from "./pwa-register";
 import InstallPrompt from "./install-prompt";
 import NativeSplash from "./native-splash";
+import NativeUpdateGate from "./native-update-gate";
 import "./globals.css";
 import "./theme.css";
 import "./auth.css";
@@ -42,6 +43,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-theme={theme}>
       <body>
+        <NativeUpdateGate />
         <NativeSplash />
         <PwaRegister />
         <InstallPrompt />
