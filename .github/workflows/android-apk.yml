@@ -39,6 +39,41 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Apply the Nexora PWA icon to Android launcher resources
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/drawable/ic_nexora_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="512dp"
+              android:height="512dp"
+              android:viewportWidth="512"
+              android:viewportHeight="512">
+              <path android:fillColor="#07110f" android:pathData="M112,0h288c61.9,0 112,50.1 112,112v288c0,61.9 -50.1,112 -112,112h-288c-61.9,0 -112,-50.1 -112,-112v-288c0,-61.9 50.1,-112 112,-112z"/>
+              <path android:fillColor="#35d3a1" android:pathData="M132,366V146h54l140,145V146h54v220h-52L186,218v148z"/>
+              <path android:fillColor="#35d3a1" android:pathData="M144,392h256a6,6 0,0 1,0 12h-256a6,6 0,0 1,0 -12z" android:fillAlpha="0.65"/>
+          </vector>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_nexora_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_nexora_launcher"/>
+          </adaptive-icon>
+          EOF
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/ic_nexora_launcher_background.xml <<'EOF'
+          <resources>
+              <color name="ic_nexora_launcher_background">#07110f</color>
+          </resources>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          source = source.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/ic_nexora_launcher"')
+          source = source.replace('android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/ic_nexora_launcher"')
+          manifest.write_text(source)
+          PY
+
       - name: Prepare Capacitor Android asset directories
         run: mkdir -p android/app/src/main/assets/public
 
