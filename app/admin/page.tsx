@@ -97,13 +97,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
           <article className="admin-panel">
             <div className="admin-panel-heading"><div><span>{t("ACCOUNT HISTORY MANAGEMENT")}</span><h2>{t("Clear account history")}</h2></div><RotateCcw size={18}/></div>
-            <p className="admin-help">{t("Hides the selected account’s complete transaction history from the customer, including manually posted and generated activity. Ledger entries and the account balance are preserved. Other parties to transfers retain their own records.")}</p>
+            <p className="admin-help">{t("Resets the selected customer account to zero and hides its complete transaction history, including manually posted and generated activity. Original ledger entries are preserved and balanced by an offsetting adjustment. Pending transfers are cancelled. Other parties to completed transfers retain their own records.")}</p>
             <form action={resetDemoHistory} className="admin-form">
               <label>{t("Account to reset")}<select name="account_id" required defaultValue=""><option value="" disabled>{t("Select an account")}</option>{rows.map((row)=><option key={row.account_id} value={row.account_id}>{row.account_number} · {row.account_name} · {money(Number(row.balance_minor), row.currency)}</option>)}</select></label>
               <label>{t("Confirm by entering the exact 10-digit account number")}<input name="confirm_account_number" inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} placeholder={t("Enter account number")} required/></label>
               <label>{t("Reason (optional)")}<input name="reason" maxLength={240} placeholder={t("Optional audit note")}/></label>
               <button type="submit" className="admin-danger-button" disabled={!rows.length}>{t("Hide account history")}</button>
-              <small className="admin-danger-warning">{t("Irreversible. Customer-facing history is hidden, not deleted. Ledger integrity and balances are preserved. The action is recorded in the administrator audit log.")}</small>
+              <small className="admin-danger-warning">{t("Irreversible. The customer balance will be cleared to zero and all account history hidden. Original ledger entries are never deleted; a balanced adjustment clears the balance. Pending transfers are cancelled. The action is recorded in the administrator audit log.")}</small>
             </form>
           </article>
 
