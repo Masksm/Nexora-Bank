@@ -6,6 +6,7 @@ import InstallPrompt from "./install-prompt";
 import NativeSplash from "./native-splash";
 import PwaLaunchScreen from "./pwa-launch-screen";
 import NativeUpdateGate from "./native-update-gate";
+import ClientErrorReporter from "./client-error-reporter";
 import "./globals.css";
 import "./pwa-launch-screen.css";
 import "./theme.css";
@@ -45,6 +46,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-theme={theme}>
       <body>
+        <ClientErrorReporter />
         <NativeUpdateGate />
         <NativeSplash />
         <PwaLaunchScreen />
