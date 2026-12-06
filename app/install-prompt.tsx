@@ -9,7 +9,6 @@ type InstallPromptEvent = Event & {
 
 type NativeRelease = { downloadUrl: string; version: string };
 
-const DISMISS_KEY = "nexora-install-dismissed-until";
 const RELEASE_API = "https://api.github.com/repos/Masksm/Nexora-Bank/releases/latest";
 const APK_ASSET_NAME = "nexora-bank-android.apk";
 
@@ -19,6 +18,7 @@ export default function InstallPrompt() {
   const [platform, setPlatform] = useState<"ios" | "android" | "other">("other");
   const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
   const [nativeRelease, setNativeRelease] = useState<NativeRelease | null>(null);
+  const [releaseChecked, setReleaseChecked] = useState(false);
 
   useEffect(() => {
     const ua = window.navigator.userAgent;
@@ -32,21 +32,20 @@ export default function InstallPrompt() {
       Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
     if (isInstalled) return;
 
-    try {
-      const dismissedUntil = Number(window.localStorage.getItem(DISMISS_KEY) || "0");
-      if (dismissedUntil > Date.now()) return;
-    } catch {
-      // Storage may be unavailable; the prompt can still work for this visit.
-    }
-
     setPlatform(isIOS ? "ios" : "android");
+    // Show the install prompt immediately on every fresh site visit.
+    setVisible(true);
 
     let active = true;
     if (isAndroid) {
       fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" })
         .then((response) => response.ok ? response.json() : null)
         .then((release) => {
-          if (!active || !release || release.draft || release.prerelease) return;
+          if (!active) return;
+          if (!release || release.draft || release.prerelease) {
+            setReleaseChecked(true);
+            return;
+          }
           const asset = Array.isArray(release.assets)
             ? release.assets.find((item: { name?: string; browser_download_url?: string }) =>
                 item.name === APK_ASSET_NAME && typeof item.browser_download_url === "string")
@@ -55,19 +54,15 @@ export default function InstallPrompt() {
             downloadUrl: asset.browser_download_url,
             version: typeof release.tag_name === "string" ? release.tag_name : "Latest version",
           });
+          setReleaseChecked(true);
         })
-        .catch(() => undefined);
+        .catch(() => { if (active) setReleaseChecked(true); });
     }
-
-    const showTimer = window.setTimeout(() => {
-      if (isIOS) setVisible(true);
-    }, 1200);
 
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as InstallPromptEvent);
-      // Android gets the native APK prompt only when a published APK exists.
-      if (!isAndroid) setVisible(true);
+      // Keep the custom prompt visible; Android's primary action is the native APK.
     };
     const handleInstalled = () => {
       setVisible(false);
@@ -79,27 +74,14 @@ export default function InstallPrompt() {
     window.addEventListener("appinstalled", handleInstalled);
     return () => {
       active = false;
-      window.clearTimeout(showTimer);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleInstalled);
     };
   }, []);
 
-  useEffect(() => {
-    if (platform === "android" && nativeRelease) {
-      const showTimer = window.setTimeout(() => setVisible(true), 1200);
-      return () => window.clearTimeout(showTimer);
-    }
-  }, [platform, nativeRelease]);
-
   const dismiss = () => {
     setVisible(false);
     setInstructionsOpen(false);
-    try {
-      window.localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
-    } catch {
-      // Dismiss for this visit even when storage is unavailable.
-    }
   };
 
   const installPwa = async () => {
@@ -172,6 +154,10 @@ export default function InstallPrompt() {
               Android will ask you to confirm the APK installation. Only install Nexora packages downloaded from this official release.
             </p>
           </>
+        ) : platform === "android" && !releaseChecked ? (
+          <div style={{ marginTop: 17, minHeight: 47, display: "grid", placeItems: "center", color: "#d9f2e8", fontSize: 13 }}>
+            Preparing the official Android download…
+          </div>
         ) : (
           <>
             <button
