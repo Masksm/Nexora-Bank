@@ -9,6 +9,7 @@ import {
   updateRecoveredPassword,
 } from "@/app/auth/actions";
 import RecoveryCodeForm from "@/app/forgot-password/recovery-code-form";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 
 type Props = { searchParams: Promise<{ step?: string; error?: string; ref?: string }> };
 
@@ -47,7 +48,7 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
           <form action={sendPasswordRecoveryCode} className="auth-form">
             <label htmlFor="email">{t("Email address")}</label>
             <input id="email" name="email" type="email" autoComplete="email" placeholder={t("you@example.com")} required />
-            <button className="auth-submit" type="submit">Send recovery code <span>↗</span></button>
+            <PendingSubmitButton pendingText="Sending code…">Send recovery code <span>↗</span></PendingSubmitButton>
           </form>
         ) : step === "verify" ? (
           <RecoveryCodeForm expiresAt={recoveryExpiresAt} />
