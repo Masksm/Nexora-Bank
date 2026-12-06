@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FloatingSupportButton } from "@/components/floating-support-button";
 import {
   Activity, ArrowLeftRight, Bell, Building2, CalendarClock, ChevronRight, Headset,
@@ -41,6 +41,7 @@ function isActive(pathname: string, href: string) {
 
 export function CustomerAppShell({ children, locale }: { children: ReactNode; locale: SupportedLocale }) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,6 +67,8 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
         key={item.href}
         href={item.href}
         onClick={() => setMenuOpen(false)}
+        onMouseEnter={() => router.prefetch(item.href)}
+        onFocus={() => router.prefetch(item.href)}
         className={`nexora-nav-link${active ? " is-active" : ""}${compact ? " is-compact" : ""}`}
         aria-current={active ? "page" : undefined}
       >
@@ -121,7 +124,7 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
             return (
-              <Link key={item.href} href={item.href} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
+              <Link key={item.href} href={item.href} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
                 <span className="nexora-bottom-icon"><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>
                 <span>{item.label}</span>
               </Link>
