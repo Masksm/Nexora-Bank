@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { isLanguagePreference, type SupportedLocale } from "@/lib/locale";
 import PwaRegister from "./pwa-register";
+import InstallPrompt from "./install-prompt";
 import "./globals.css";
 import "./theme.css";
 import "./auth.css";
@@ -41,6 +42,7 @@ export default async function RootLayout({
     <html lang={locale} data-theme={theme}>
       <body>
         <PwaRegister />
+        <InstallPrompt />
         {children}
       </body>
     </html>
