@@ -107,7 +107,7 @@ export default async function SettingsPage({ searchParams }: Props) {
 
         <SettingsPopupSection title={t("Preferences")} description={t("Choose your display language and regional format.")} icon={<Languages size={18}/>}>
           <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("PROFILE PICTURE")}</span><h2>{t("Profile picture")}</h2></div></div>
-          <ProfilePhotoSettings userId={user.id} initialUrl={avatarUrl} locale={locale}/>
+          <ProfilePhotoSettings userId={user.id} initialUrl={avatarUrl} initialPath={profile?.avatar_path ?? null} locale={locale}/>
           <div className="workspace-panel-heading theme-section-heading"><div><span className="workspace-kicker">{t("REGIONAL PREFERENCES")}</span><h2>{t("Display language")}</h2></div></div>
           <div className="workspace-panel-heading"><div><span className="workspace-kicker">{t("REGIONAL PREFERENCES")}</span><h2>{t("Display language")}</h2></div></div>
           <form action={updateProfile} className="transfer-form settings-form"><div className="settings-form-grid">
