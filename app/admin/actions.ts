@@ -108,7 +108,7 @@ export async function resetDemoHistory(formData: FormData) {
     const accountId = String(formData.get("account_id") || "");
     const confirmation = String(formData.get("confirm_account_number") || "").trim();
     const reason = String(formData.get("reason") || "").trim();
-    if (!accountId || !/^\\d{10}$/.test(confirmation) || reason.length > 240) {
+    if (!accountId || !/^[0-9]{10}$/.test(confirmation) || reason.length > 240) {
       throw new Error("Select an account and enter its exact 10-digit account number. The reason is optional and must be 240 characters or fewer.");
     }
     const { data, error } = await supabase.rpc("admin_hide_account_history", {
