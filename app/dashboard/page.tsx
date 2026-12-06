@@ -50,7 +50,10 @@ export default async function DashboardPage() {
   const displayName = profile?.display_name ||
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
     user.email?.split("@")[0] || "there";
-  const displayAccounts = accounts ?? [];
+  const { data: closureRows } = await supabase.from("bank_accounts").select("id,closed_at").eq("user_id", user.id);
+  const closedAtById = new Map((closureRows ?? []).map(row => [row.id, row.closed_at]));
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const displayAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (closedAtById.get(account.account_id) && new Date(closedAtById.get(account.account_id) as string).getTime() >= cutoff));
   const primary = displayAccounts.find(account => account.account_id === profile?.dashboard_account_id)
     ?? displayAccounts.find(account => account.status === "active")
     ?? displayAccounts[0]
@@ -78,7 +81,7 @@ export default async function DashboardPage() {
   }
 
   const transactionIds = [...new Set(entries.map(entry => entry.transaction_id))];
-  const transactions: Array<{ id: string; reference: string; transaction_type: string; status: string; description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; amount_minor?: number; currency?: string; admin_reason?: string | null } | null }> = [];
+  const transactions: Array<{ id: string; reference: string; transaction_type: string; status: string; description: string | null; created_at: string; metadata: { review_required?: boolean; review_decision?: string; customer_hidden_account_ids?: string[]; amount_minor?: number; currency?: string; admin_reason?: string | null } | null }> = [];
   let transactionsError: unknown = null;
   // Chunk IDs to keep PostgREST request URLs within practical limits.
   for (let offset = 0; offset < transactionIds.length; offset += 300) {
