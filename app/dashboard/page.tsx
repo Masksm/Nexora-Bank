@@ -93,9 +93,11 @@ export default async function DashboardPage() {
     transactions.push(...(data ?? []));
   }
   const { data: externalRequests, error: externalRequestsError } = await supabase.from("external_transfer_requests")
-    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason")
+    .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason,metadata")
     .eq("user_id", user.id).in("status", ["pending", "rejected"]).order("created_at", { ascending: false });
   for (const request of externalRequests ?? []) {
+    const requestMetadata = request.metadata as { customer_hidden_account_ids?: string[] } | null;
+    if (primary && requestMetadata?.customer_hidden_account_ids?.includes(primary.account_id)) continue;
     transactions.push({ id: request.id, reference: request.reference, transaction_type: "international_transfer",
       status: request.status === "pending" ? "pending" : "declined",
       description: "International transfer to " + request.beneficiary_name, created_at: request.created_at,
