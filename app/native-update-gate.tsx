@@ -5,7 +5,7 @@ import { Capacitor } from "@capacitor/core";
 
 const RELEASE_API = "https://api.github.com/repos/Masksm/Nexora-Bank/releases/latest";
 const APK_NAME = "nexora-bank-android.apk";
-type State = { status: "checking" | "current" } | { status: "required"; installed: string; latest: string; downloadUrl: string };
+type State = { status: "checking" } | { status: "current" } | { status: "required"; installed: string; latest: string; downloadUrl: string };
 
 export default function NativeUpdateGate() {
   const [state, setState] = useState<State>({ status: "checking" });
