@@ -425,3 +425,63 @@ html[data-theme="dark"] .support-receipt-upload small,html[data-theme="dark"] .s
 .external-transfer-submit-form>div{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
 .external-transfer-submit-form button{min-height:42px;padding:0 15px;border:0;border-radius:10px;background:#176b4d;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .external-transfer-submit-form button.external-transfer-back{border:1px solid #d7e4da;background:#fff;color:#315a40}
+
+
+/* Dark-mode overrides for white surfaces used across dashboard workspaces */
+html[data-theme="dark"] .account-detail-card,
+html[data-theme="dark"] .workspace-panel,
+html[data-theme="dark"] .analytics-stat,
+html[data-theme="dark"] .statement-filter,
+html[data-theme="dark"] .statement-document,
+html[data-theme="dark"] .savings-stat-card,
+html[data-theme="dark"] .savings-goal-card,
+html[data-theme="dark"] .bank-autocomplete-list,
+html[data-theme="dark"] .bank-autocomplete-list button,
+html[data-theme="dark"] .settings-popup-trigger,
+html[data-theme="dark"] .settings-popup-header,
+html[data-theme="dark"] .settings-popup-header>button,
+html[data-theme="dark"] .support-payment-address,
+html[data-theme="dark"] .support-live-reply,
+html[data-theme="dark"] .support-receipt-modal,
+html[data-theme="dark"] .support-receipt-item,
+html[data-theme="dark"] .transfer-review-fullscreen-panel,
+html[data-theme="dark"] .international-recipient-card dl div,
+html[data-theme="dark"] .security-dialog-trigger,
+html[data-theme="dark"] .security-dialog-close,
+html[data-theme="dark"] .mfa-enrollment,
+html[data-theme="dark"] .mfa-enrollment code,
+html[data-theme="dark"] .mfa-challenge-card {
+  background:#17231d!important;color:#e4ece6!important;border-color:#304238!important;
+}
+html[data-theme="dark"] .transfer-form input,
+html[data-theme="dark"] .transfer-form select,
+html[data-theme="dark"] .transfer-form textarea,
+html[data-theme="dark"] .support-reply textarea,
+html[data-theme="dark"] .history-date-field select,
+html[data-theme="dark"] .savings-create-form input,
+html[data-theme="dark"] .savings-money-actions input,
+html[data-theme="dark"] .savings-money-actions select,
+html[data-theme="dark"] .international-transfer-grid select,
+html[data-theme="dark"] .international-transfer-actions input,
+html[data-theme="dark"] .security-authorization input,
+html[data-theme="dark"] .mfa-enrollment input,
+html[data-theme="dark"] .mfa-challenge-card input,
+html[data-theme="dark"] .external-transfer-submit-form input:not([type=hidden]),
+html[data-theme="dark"] .analytics-currency-filter select {
+  background:#101a15!important;color:#e4ece6!important;border-color:#3a5143!important;
+}
+html[data-theme="dark"] .workspace-shell h1,
+html[data-theme="dark"] .workspace-shell h2,
+html[data-theme="dark"] .workspace-shell h3,
+html[data-theme="dark"] .transaction-description strong,
+html[data-theme="dark"] .transaction-amount strong,
+html[data-theme="dark"] .support-ticket strong,
+html[data-theme="dark"] .notification-row strong,
+html[data-theme="dark"] .mfa-status strong,
+html[data-theme="dark"] .mfa-factor span {color:#e4ece6!important}
+html[data-theme="dark"] .account-number-line,
+html[data-theme="dark"] .workspace-panel-heading,
+html[data-theme="dark"] .transaction-row,
+html[data-theme="dark"] .notification-row,
+html[data-theme="dark"] .security-device-list article,
+html[data-theme="dark"] .mfa-factor {border-color:#304238!important}
