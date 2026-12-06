@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { setDashboardAccount } from "./actions";
 import { BalanceVisibility } from "@/components/balance-visibility";
+import { ProfilePhoto } from "@/components/profile-photo";
 import { convertAccountAmountToCurrentCurrency, isNonCustomerActivity } from "@/lib/account-currency-display";
 
 export const dynamic = "force-dynamic";
@@ -40,13 +41,14 @@ export default async function DashboardPage() {
   if (userError || !user) redirect("/login");
 
   const [{ data: profile }, { data: accounts, error: accountError }, { count: unreadCount }] = await Promise.all([
-    supabase.from("profiles").select("first_name,last_name,display_name,dashboard_account_id").eq("user_id", user.id).maybeSingle(),
+    supabase.from("profiles").select("first_name,last_name,display_name,dashboard_account_id,avatar_path").eq("user_id", user.id).maybeSingle(),
     supabase.from("account_balances")
       .select("account_id,account_number,account_name,nickname,account_type,currency,status,balance_minor")
       .eq("user_id", user.id),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null),
   ]);
 
+  const avatarUrl = profile?.avatar_path ? supabase.storage.from("profile-photos").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const displayName = profile?.display_name ||
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
     user.email?.split("@")[0] || "there";
@@ -168,7 +170,7 @@ export default async function DashboardPage() {
           <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span></div>
         </header>
 
-        <div className="dashboard-welcome"><div><p>{t("dashboard.welcomeEyebrow")}</p><h2>{t("dashboard.greeting")}, {displayName.split(" ")[0]}.</h2><span>{t("dashboard.welcome")}</span></div><div className="welcome-date">{new Intl.DateTimeFormat(locale,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</div></div>
+        <div className="dashboard-welcome"><div className="dashboard-welcome-identity"><ProfilePhoto userId={user.id} initialUrl={avatarUrl} locale={locale} /><div><p>{t("dashboard.welcomeEyebrow")}</p><h2>{t("dashboard.greeting")}, {displayName.split(" ")[0]}.</h2><span>{t("dashboard.welcome")}</span></div></div><div className="welcome-date">{new Intl.DateTimeFormat(locale,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</div></div>
 
         <section className="dashboard-summary-grid">
           <article className="summary-card balance-card">
