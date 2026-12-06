@@ -1,4 +1,3 @@
-// @ts-nocheck
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -8,6 +7,24 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
+type TronTransfer = {
+  transaction_id?: string;
+  token_info?: { address?: string };
+  to?: string;
+  value?: string | number;
+};
+type TronPayload = { data?: TronTransfer[] };
+type BitcoinOutput = { scriptpubkey_address?: string; value?: number };
+type BitcoinTransaction = {
+  vout?: BitcoinOutput[];
+  status?: { confirmed?: boolean; block_height?: number };
+};
+type VerificationResult = {
+  state: "not_found" | "mismatch" | "verified" | "pending";
+  confirmations: number;
+  detail: string;
+};
+
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
@@ -28,16 +45,16 @@ async function verifyTron(address: string, txHash: string, expected: string) {
   url.searchParams.set("order_by", "block_timestamp,desc");
   const response = await fetch(url, { headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(`TRON explorer returned HTTP ${response.status}.`);
-  const payload = await response.json();
-  const transfers = (payload.data ?? []).filter((item: any) =>
+  const payload = await response.json() as TronPayload;
+  const transfers = (payload.data ?? []).filter((item) =>
     String(item.transaction_id ?? "").toLowerCase() === txHash.toLowerCase()
   );
   if (!transfers.length) return { state: "not_found", confirmations: 0, detail: "Transaction was not found in the confirmed TRC-20 history for this receiving address." };
   const expectedUnits = decimalUnits(expected, 6);
-  const allMatch = transfers.every((item: any) =>
+  const allMatch = transfers.every((item) =>
     String(item.token_info?.address ?? "") === contract && String(item.to ?? "") === address
   );
-  const receivedUnits = transfers.reduce((sum: bigint, item: any) => {
+  const receivedUnits = transfers.reduce((sum: bigint, item) => {
     const units = decimalUnits(String(item.value ?? ""), 6);
     return sum + (units ?? 0n);
   }, 0n);
@@ -51,10 +68,10 @@ async function verifyBitcoin(address: string, txHash: string, expected: string) 
   const response = await fetch(`https://mempool.space/api/tx/${encodeURIComponent(txHash)}`, { headers: { accept: "application/json" } });
   if (response.status === 404) return { state: "not_found", confirmations: 0, detail: "Transaction hash was not found on Bitcoin mainnet." };
   if (!response.ok) throw new Error(`Bitcoin explorer returned HTTP ${response.status}.`);
-  const tx = await response.json();
-  const matchingOutputs = (tx.vout ?? []).filter((output: any) => output.scriptpubkey_address === address);
+  const tx = await response.json() as BitcoinTransaction;
+  const matchingOutputs = (tx.vout ?? []).filter((output) => output.scriptpubkey_address === address);
   if (!matchingOutputs.length) return { state: "mismatch", confirmations: 0, detail: "The transaction does not pay the receiving Bitcoin address in this instruction." };
-  const receivedSats = matchingOutputs.reduce((sum: bigint, output: any) => {
+  const receivedSats = matchingOutputs.reduce((sum: bigint, output) => {
     const amount = Number(output.value);
     return sum + (Number.isSafeInteger(amount) && amount >= 0 ? BigInt(amount) : 0n);
   }, 0n);
@@ -93,11 +110,12 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
     const user = authData.user;
     if (authError || !user) return json(401, { error: "Your session is invalid. Sign in again." });
-    if ((user.app_metadata as any)?.role && (user.app_metadata as any).role !== "customer") {
+    const appMetadata = user.app_metadata as { role?: string };
+    if (appMetadata.role && appMetadata.role !== "customer") {
       return json(403, { error: "Only the customer who received this payment instruction can submit its transaction hash." });
     }
 
-    const body = await req.json();
+    const body = await req.json() as Record<string, unknown>;
     const procedureId = String(body.procedure_id ?? "");
     const txHash = String(body.transaction_hash ?? "").trim();
     if (!/^[a-fA-F0-9]{64}$/.test(txHash) || !procedureId) {
@@ -123,7 +141,7 @@ Deno.serve(async (req: Request) => {
       .select("id").ilike("transaction_hash", txHash).neq("id", procedureId).limit(1).maybeSingle();
     if (duplicate) return json(409, { error: "This transaction hash has already been submitted for another payment instruction." });
 
-    let result;
+    let result: VerificationResult;
     if (asset === "USDT") {
       if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(procedure.wallet_address)) return json(400, { error: "The stored TRON receiving address has an unsupported format. Contact support." });
       const addressCheck = await fetch("https://api.trongrid.io/wallet/validateaddress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: procedure.wallet_address, visible: true }) });
