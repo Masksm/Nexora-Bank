@@ -24,6 +24,7 @@ declare
   v_reset_reference text;
   v_reason text := nullif(trim(coalesce(p_reason,'')), '');
   v_hidden_total integer := 0;
+  v_balance_before bigint := 0;
 begin
   if v_admin_id is null or not private.is_staff_admin() then
     raise exception 'Administrator access required.';
@@ -53,6 +54,7 @@ begin
   from public.ledger_entries e
   join public.ledger_transactions t on t.id = e.transaction_id
   where e.account_id = v_account.id;
+  v_balance_before := v_balance;
 
   insert into public.account_history_hidden_transactions(account_id, transaction_id, hidden_by, reason)
   select v_account.id, e.transaction_id, v_admin_id, v_reason
@@ -142,7 +144,7 @@ begin
     admin_user_id,action,entity_type,entity_id,reason,before_state,after_state
   ) values (
     v_admin_id,'reset_account_history_and_balance','bank_account',v_account.id::text,v_reason,
-    jsonb_build_object('visible_transactions',v_count + v_external_count,'balance_minor',case when v_reset_tx_id is null then v_balance else (select coalesce(sum(e.amount_minor),0) from public.ledger_entries e join public.ledger_transactions t on t.id=e.transaction_id where e.account_id=v_account.id and t.status='posted' and t.id<>v_reset_tx_id) end),
+    jsonb_build_object('visible_transactions',v_count + v_external_count,'balance_minor',v_balance_before),
     jsonb_build_object(
       'visible_transactions',0,
       'balance_minor',0,
