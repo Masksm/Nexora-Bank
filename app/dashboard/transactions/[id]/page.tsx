@@ -42,6 +42,10 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const currentCurrency = String(primary?.currency || "USD").trim().toUpperCase();
   if (!accountIds.length) notFound();
 
+  const { data: hiddenHistoryMarker } = await supabase.from("account_history_hidden_transactions")
+    .select("transaction_id").eq("account_id", primary.id).eq("transaction_id", id).maybeSingle();
+  if (hiddenHistoryMarker) notFound();
+
   const { data: entries } = await supabase.from("ledger_entries")
     .select("account_id,amount_minor,currency,created_at")
     .eq("transaction_id", id).in("account_id", accountIds);
