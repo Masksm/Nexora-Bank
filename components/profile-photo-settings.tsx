@@ -8,11 +8,11 @@ import { pageText } from "@/lib/page-translations";
 
 export default function ProfilePhotoSettings({ userId, initialUrl, initialPath, locale }: { userId: string; initialUrl: string | null; initialPath: string | null; locale: SupportedLocale }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [photoUrl, setPhotoUrl] = useState(initialUrl);\n  const [photoPath, setPhotoPath] = useState(initialPath);
+  const [photoUrl, setPhotoUrl] = useState(initialUrl);
+  const [photoPath, setPhotoPath] = useState(initialPath);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const t = (value: string) => pageText(locale, value);
-  const path = `${userId}/avatar`;
 
   async function upload(file?: File) {
     if (!file) return;
@@ -27,20 +27,30 @@ export default function ProfilePhotoSettings({ userId, initialUrl, initialPath, 
     }
     setBusy(true);
     const supabase = createClient();
-    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];\n    const path = `${userId}/avatar-${Date.now()}.${extension}`;\n    const { error: uploadError } = await supabase.storage.from("profile-photos").upload(path, file, { upsert: false, contentType: file.type, cacheControl: "0" });
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+    const nextPath = `${userId}/avatar-${Date.now()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("profile-photos").upload(nextPath, file, {
+      upsert: false,
+      contentType: file.type,
+      cacheControl: "0",
+    });
     if (uploadError) {
       setError(t("Your profile photo could not be uploaded. Please try again."));
       setBusy(false);
       return;
     }
-    const { error: profileError } = await supabase.from("profiles").update({ avatar_path: path }).eq("user_id", userId);
+    const { error: profileError } = await supabase.from("profiles").update({ avatar_path: nextPath }).eq("user_id", userId);
     if (profileError) {
+      await supabase.storage.from("profile-photos").remove([nextPath]);
       setError(t("Your photo was uploaded, but your profile could not be updated. Please try again."));
       setBusy(false);
       return;
     }
-    const { data } = supabase.storage.from("profile-photos").getPublicUrl(path);
-    setPhotoUrl(`${data.publicUrl}?updated=${Date.now()}`);
+    const { data } = supabase.storage.from("profile-photos").getPublicUrl(nextPath);
+    const previousPath = photoPath;
+    setPhotoUrl(data.publicUrl);
+    setPhotoPath(nextPath);
+    if (previousPath) await supabase.storage.from("profile-photos").remove([previousPath]);
     setBusy(false);
   }
 
@@ -54,8 +64,12 @@ export default function ProfilePhotoSettings({ userId, initialUrl, initialPath, 
       setBusy(false);
       return;
     }
+    const previousPath = photoPath;
     setPhotoUrl(null);
-    const { error: storageError } = photoPath ? await supabase.storage.from("profile-photos").remove([photoPath]) : { error: null };\n    setPhotoPath(null);
+    setPhotoPath(null);
+    const { error: storageError } = previousPath
+      ? await supabase.storage.from("profile-photos").remove([previousPath])
+      : { error: null };
     if (storageError) setError(t("Your profile picture was removed, but its stored image could not be cleared."));
     setBusy(false);
   }
