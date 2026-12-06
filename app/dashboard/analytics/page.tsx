@@ -80,7 +80,7 @@ export default async function AnalyticsPage() {
   const tx = new Map(transactions.map(item => [item.id, item]));
   const posted = entries.filter(entry => {
     const transaction = tx.get(entry.transaction_id);
-    return transaction?.status === "posted" && !isNonCustomerActivity(transaction.transaction_type) && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id));
+    return transaction?.status === "posted" && !isNonCustomerActivity(transaction.transaction_type) && !hiddenHistoryIds.has(entry.transaction_id) && !(Array.isArray(transaction.metadata?.customer_hidden_account_ids) && primary && transaction.metadata.customer_hidden_account_ids.includes(primary.id));
   }).map(entry => ({
     ...entry,
     ...convertAccountAmountToCurrentCurrency(Number(entry.amount_minor), entry.currency, entry.created_at, currencyHistory ?? []),
