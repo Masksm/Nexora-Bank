@@ -153,6 +153,15 @@ export async function middleware(request: NextRequest) {
     return redirectWithSession(target);
   }
 
+  // The installed PWA and the public site share the root URL. An authenticated
+  // user opening the app icon should land in their role-specific workspace.
+  if (claims?.sub && path === "/") {
+    const target = request.nextUrl.clone();
+    target.pathname = isSuperAdmin ? "/super-admin" : isAdmin ? "/admin" : "/dashboard";
+    target.search = "";
+    return redirectWithSession(target);
+  }
+
   if (claims && (path === "/login" || path === "/register")) {
     const target = request.nextUrl.clone();
     target.pathname = isAdmin ? "/admin" : "/dashboard";
