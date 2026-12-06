@@ -25,7 +25,7 @@ export default function NativeUpdateGate() {
         ]);
         if (!response.ok) throw new Error("Release check failed");
         const [installed, release] = await Promise.all([appModule.App.getInfo(), response.json()]);
-        const match = typeof release?.tag_name === "string" ? release.tag_name.match(/^android-(\d+)$/) : null;
+        const match = typeof release?.tag_name === "string" ? release.tag_name.match(/^android-v(\d+)$/) : null;
         const latestBuild = match ? Number(match[1]) : 0;
         const installedBuild = Number(installed.build);
         const asset = Array.isArray(release?.assets) ? release.assets.find((item: { name?: string; browser_download_url?: string }) => item.name === APK_NAME && typeof item.browser_download_url === "string") : null;
