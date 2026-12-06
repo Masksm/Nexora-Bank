@@ -6,9 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 
-export default function ProfilePhotoSettings({ userId, initialUrl, locale }: { userId: string; initialUrl: string | null; locale: SupportedLocale }) {
+export default function ProfilePhotoSettings({ userId, initialUrl, initialPath, locale }: { userId: string; initialUrl: string | null; initialPath: string | null; locale: SupportedLocale }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [photoUrl, setPhotoUrl] = useState(initialUrl);
+  const [photoUrl, setPhotoUrl] = useState(initialUrl);\n  const [photoPath, setPhotoPath] = useState(initialPath);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const t = (value: string) => pageText(locale, value);
@@ -27,7 +27,7 @@ export default function ProfilePhotoSettings({ userId, initialUrl, locale }: { u
     }
     setBusy(true);
     const supabase = createClient();
-    const { error: uploadError } = await supabase.storage.from("profile-photos").upload(path, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];\n    const path = `${userId}/avatar-${Date.now()}.${extension}`;\n    const { error: uploadError } = await supabase.storage.from("profile-photos").upload(path, file, { upsert: false, contentType: file.type, cacheControl: "0" });
     if (uploadError) {
       setError(t("Your profile photo could not be uploaded. Please try again."));
       setBusy(false);
@@ -55,7 +55,7 @@ export default function ProfilePhotoSettings({ userId, initialUrl, locale }: { u
       return;
     }
     setPhotoUrl(null);
-    const { error: storageError } = await supabase.storage.from("profile-photos").remove([path]);
+    const { error: storageError } = photoPath ? await supabase.storage.from("profile-photos").remove([photoPath]) : { error: null };\n    setPhotoPath(null);
     if (storageError) setError(t("Your profile picture was removed, but its stored image could not be cleared."));
     setBusy(false);
   }
