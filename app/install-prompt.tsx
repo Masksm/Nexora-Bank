@@ -38,10 +38,27 @@ export default function InstallPrompt() {
     if (isInstalled) return;
 
     setPlatform(isIOS ? "ios" : "android");
-    // Show the install prompt immediately on every fresh site visit.
-    setVisible(true);
 
     let active = true;
+    // Chrome on Android can check whether the associated native package is already installed.
+    // This prevents the website prompt from returning after the customer installs the APK.
+    const showPromptIfNotInstalled = async () => {
+      if (isAndroid) {
+        const relatedAppsNavigator = window.navigator as Navigator & {
+          getInstalledRelatedApps?: () => Promise<Array<{ id?: string; platform?: string }>>;
+        };
+        if (typeof relatedAppsNavigator.getInstalledRelatedApps === "function") {
+          try {
+            const installedApps = await relatedAppsNavigator.getInstalledRelatedApps();
+            if (installedApps.some((app) => app.id === "com.nexorabank.app")) return;
+          } catch {
+            // If the browser does not support the check, keep the install option available.
+          }
+        }
+      }
+      if (active) setVisible(true);
+    };
+    void showPromptIfNotInstalled();
     if (isAndroid) {
       fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" })
         .then((response) => response.ok ? response.json() : null)
