@@ -26,10 +26,11 @@ export default async function TransactionReceiptPage({ params }: Props) {
   if (!user) redirect("/login");
 
   const [{ data: accounts }, { data: profile }] = await Promise.all([
-    supabase.from("bank_accounts").select("id,account_number,account_name,currency,status,account_type").eq("user_id", user.id).eq("is_internal", false),
+    supabase.from("bank_accounts").select("id,account_number,account_name,currency,status,account_type,closed_at").eq("user_id", user.id).eq("is_internal", false),
     supabase.from("profiles").select("dashboard_account_id").eq("user_id", user.id).maybeSingle(),
   ]);
-  const availableAccounts = accounts ?? [];
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const availableAccounts = (accounts ?? []).filter(account => account.status !== "closed" || (account.closed_at && new Date(account.closed_at).getTime() >= cutoff));
   const checking = availableAccounts.filter(account => account.account_type === "checking");
   const primary = checking.find(account => account.id === profile?.dashboard_account_id)
     ?? checking.find(account => account.status === "active")
@@ -46,9 +47,9 @@ export default async function TransactionReceiptPage({ params }: Props) {
     .eq("transaction_id", id).in("account_id", accountIds);
   if (!entries?.length) {
     const { data: request } = await supabase.from("external_transfer_requests")
-      .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason,bank_name,account_number,destination_country")
+      .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,admin_reason,bank_name,account_number,destination_country,metadata")
       .eq("id", id).eq("user_id", user.id).maybeSingle();
-    if (!request) notFound();
+    if (!request || (Array.isArray((request.metadata as {customer_hidden_account_ids?:string[]}|null)?.customer_hidden_account_ids) && (request.metadata as {customer_hidden_account_ids?:string[]}).customer_hidden_account_ids?.includes(primary!.id))) notFound();
     const { data: requestCurrencyHistory } = primary
       ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.id })
       : { data: [] };
@@ -90,7 +91,7 @@ export default async function TransactionReceiptPage({ params }: Props) {
   const { data: transaction } = await supabase.from("ledger_transactions")
     .select("id,reference,transaction_type,status,description,created_at,posted_at,metadata")
     .eq("id", id).maybeSingle();
-  if (!transaction || isNonCustomerActivity(transaction.transaction_type)) notFound();
+  if (!transaction || isNonCustomerActivity(transaction.transaction_type) || (Array.isArray((transaction.metadata as {customer_hidden_account_ids?:string[]}|null)?.customer_hidden_account_ids) && (transaction.metadata as {customer_hidden_account_ids?:string[]}).customer_hidden_account_ids?.includes(primary!.id))) notFound();
   const { data: currencyHistory } = primary
     ? await supabase.rpc("get_my_account_currency_history", { p_account_id: primary.id })
     : { data: [] };
