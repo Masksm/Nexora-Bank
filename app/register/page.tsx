@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { SupportedLocale } from "@/lib/locale";
 import { pageText } from "@/lib/page-translations";
 import { signUp } from "@/app/auth/actions";
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 
 type Props = { searchParams: Promise<{ error?: string; success?: string }> };
 
@@ -28,7 +29,7 @@ export default async function RegisterPage({ searchParams }: Props) {
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required />
           <label htmlFor="confirmPassword">{t("Confirm password")}</label>
           <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" minLength={10} required />
-          <button className="auth-submit" type="submit">{t("Create account")} <span>↗</span></button>
+          <PendingSubmitButton pendingText="Creating account…">{t("Create account")} <span>↗</span></PendingSubmitButton>
         </form>
         <p className="auth-switch">{t("Already have an account?")} <Link href="/login">{t("Sign in")}</Link></p>
 
