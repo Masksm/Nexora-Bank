@@ -933,6 +933,24 @@ Object.assign(dashboardLabels.de, {
  "Change profile photo":"Profilfoto ändern","Profile photo":"Profilfoto","Choose a JPG, PNG, WEBP or GIF image.":"Wählen Sie ein JPG-, PNG-, WEBP- oder GIF-Bild.","Profile photos must be 5 MB or smaller.":"Profilfotos dürfen höchstens 5 MB groß sein.","Your profile photo could not be uploaded. Please try again.":"Ihr Profilfoto konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.","Your photo was uploaded, but your profile could not be updated. Please try again.":"Ihr Foto wurde hochgeladen, aber Ihr Profil konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
 });
 
+
+Object.assign(transactionLabelTranslations.es, {
+ "nexora transfer":"Transferencia Nexora","internal transfer":"Transferencia interna","currency conversion":"Conversión de divisas",
+ "card payment":"Pago con tarjeta","streaming subscription":"Suscripción de streaming","buy at the pharmacy":"Compra en la farmacia"
+});
+Object.assign(transactionLabelTranslations.fr, {
+ "nexora transfer":"Virement Nexora","internal transfer":"Virement interne","currency conversion":"Conversion de devises",
+ "card payment":"Paiement par carte","streaming subscription":"Abonnement de streaming","buy at the pharmacy":"Achat en pharmacie"
+});
+Object.assign(transactionLabelTranslations.pt, {
+ "nexora transfer":"Transferência Nexora","internal transfer":"Transferência interna","currency conversion":"Conversão de moeda",
+ "card payment":"Pagamento com cartão","streaming subscription":"Assinatura de streaming","buy at the pharmacy":"Compra na farmácia"
+});
+Object.assign(transactionLabelTranslations.de, {
+ "nexora transfer":"Nexora-Überweisung","internal transfer":"Interne Überweisung","currency conversion":"Währungsumrechnung",
+ "card payment":"Kartenzahlung","streaming subscription":"Streaming-Abonnement","buy at the pharmacy":"Apothekeneinkauf"
+});
+
 export function pageText(locale: SupportedLocale, value: string): string {
   const exact = dashboardLabels[locale]?.[value]
     ?? identityUiTranslations[locale]?.[value]
