@@ -17,9 +17,14 @@ export async function GET() {
   ]);
   if (accountError) return new Response("Unable to load accounts", { status: 500 });
 
-  const active = (accounts ?? []).filter(account => account.status === "active");
-  const checking = active.filter(account => account.account_type === "checking");
-  const primary = checking.find(account => account.id === profile?.dashboard_account_id) ?? checking[0] ?? active[0] ?? null;
+  const available = accounts ?? [];
+  const checking = available.filter(account => account.account_type === "checking");
+  const primary = checking.find(account => account.id === profile?.dashboard_account_id)
+    ?? checking.find(account => account.status === "active")
+    ?? checking[0]
+    ?? available.find(account => account.status === "active")
+    ?? available[0]
+    ?? null;
   const currentCurrency = String(primary?.currency || "USD").trim().toUpperCase();
   if (!primary) {
     return new Response("Date,Account Number,Description,Reference,Type,Status,Amount,Currency\n", {
