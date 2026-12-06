@@ -44,7 +44,8 @@ export default function NativeUpdateGate() {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return null;
     return <div role="status" style={{ position: "fixed", inset: 0, zIndex: 2147483000, display: "grid", placeItems: "center", background: "#07110f", color: "#d9f2e8", fontFamily: "inherit", fontSize: 14 }}>Checking for required Nexora updates…</div>;
   }
-  const download = async () => { const { Browser } = await import("@capacitor/browser"); await Browser.open({ url: state.downloadUrl }); };
+  const downloadUrl = state.downloadUrl;
+  const download = async () => { const { Browser } = await import("@capacitor/browser"); await Browser.open({ url: downloadUrl }); };
   return (
     <div role="alertdialog" aria-modal="true" aria-labelledby="nexora-update-title" style={{ position: "fixed", inset: 0, zIndex: 2147483000, display: "grid", placeItems: "center", padding: 22, background: "#07110f", color: "#f5f7f6", fontFamily: "inherit" }}>
       <section style={{ width: "min(440px, 100%)", padding: "28px 23px", borderRadius: 22, border: "1px solid rgba(255,255,255,.13)", background: "#101b19", boxShadow: "0 24px 80px rgba(0,0,0,.4)", textAlign: "center" }}>
