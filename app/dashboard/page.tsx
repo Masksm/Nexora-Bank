@@ -50,8 +50,11 @@ export default async function DashboardPage() {
   const displayName = profile?.display_name ||
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
     user.email?.split("@")[0] || "there";
-  const activeAccounts = (accounts ?? []).filter(account => account.status === "active");
-  const primary = activeAccounts.find(account => account.account_id === profile?.dashboard_account_id) ?? activeAccounts[0] ?? null;
+  const displayAccounts = accounts ?? [];
+  const primary = displayAccounts.find(account => account.account_id === profile?.dashboard_account_id)
+    ?? displayAccounts.find(account => account.status === "active")
+    ?? displayAccounts[0]
+    ?? null;
   const availableMinor = primary ? Number(primary.balance_minor ?? 0) : 0;
   const accountIds = primary ? [primary.account_id] : [];
 
@@ -173,10 +176,10 @@ export default async function DashboardPage() {
               primary ? <div className="account-row"><div className="account-symbol"><Wallet size={19}/></div><div className="account-details"><strong>{primary.nickname || primary.account_name}</strong><span>{primary.account_type} · {primary.account_number}</span></div><div className="account-balance"><BalanceVisibility value={money(Number(primary.balance_minor), primary.currency, locale)} className="account-balance-value" /><span>{primary.status}</span></div></div> :
               <div className="dashboard-empty">{t("dashboard.noAccount")}</div>}
             {primary && <div className="account-card-foot"><span>{t("dashboard.accountNumber")}</span><strong>{primary.account_number}</strong></div>}
-            {activeAccounts.length > 1 && <form action={setDashboardAccount} className="overview-account-picker">
+            {displayAccounts.length > 1 && <form action={setDashboardAccount} className="overview-account-picker">
               <label htmlFor="overview-account-choice">{pt("Account shown on overview")}</label>
               <div><select id="overview-account-choice" name="account_id" defaultValue={primary?.account_id ?? ""}>
-                {activeAccounts.map(account => <option key={account.account_id} value={account.account_id}>{account.nickname || account.account_name} · {account.currency} · {account.account_number}</option>)}
+                {displayAccounts.map(account => <option key={account.account_id} value={account.account_id}>{account.nickname || account.account_name} · {account.currency} · {account.account_number} · {account.status}</option>)}
               </select><button type="submit">{pt("Save selection")}</button></div>
             </form>}
           </article>
