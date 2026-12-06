@@ -31,9 +31,14 @@ export default async function StatementsPage({searchParams}:Props){
     supabase.from("bank_accounts").select("id,account_number,account_name,nickname,currency,status,account_type").eq("user_id",user.id).eq("is_internal",false),
     supabase.from("profiles").select("dashboard_account_id").eq("user_id",user.id).maybeSingle(),
   ]);
-  const active=(accounts??[]).filter(a=>a.status==="active");
-  const checking=active.filter(a=>a.account_type==="checking");
-  const primary=checking.find(a=>a.id===profile?.dashboard_account_id)??checking[0]??active[0]??null;
+  const available=accounts??[];
+  const checking=available.filter(a=>a.account_type==="checking");
+  const primary=checking.find(a=>a.id===profile?.dashboard_account_id)
+    ??checking.find(a=>a.status==="active")
+    ??checking[0]
+    ??available.find(a=>a.status==="active")
+    ??available[0]
+    ??null;
   const ids=primary?[primary.id]:[];
   const currentCurrency=String(primary?.currency||"USD").trim().toUpperCase();
   const {data:currencyHistory,error:historyError}=primary?await supabase.rpc("get_my_account_currency_history",{p_account_id:primary.id}):{data:[],error:null};
