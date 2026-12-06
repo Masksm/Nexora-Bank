@@ -165,10 +165,6 @@ export default async function DashboardPage() {
   return (
     <div className="dashboard-shell">
       <section className="dashboard-main">
-        <header className="dashboard-topbar">
-          <div><span className="dashboard-eyebrow">{t("dashboard.eyebrow")}</span><h1>{t("nav.overview")}</h1></div>
-          <div className="topbar-right"><span className="secure-indicator"><ShieldCheck size={15}/> {t("dashboard.secureSession")}</span></div>
-        </header>
 
         <div className="dashboard-welcome"><div className="dashboard-welcome-identity"><ProfilePhoto userId={user.id} initialUrl={avatarUrl} locale={locale} /><div><p>{t("dashboard.welcomeEyebrow")}</p><h2>{t("dashboard.greeting")}, {displayName.split(" ")[0]}.</h2><span>{t("dashboard.welcome")}</span></div></div><div className="welcome-date">{new Intl.DateTimeFormat(locale,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</div></div>
 
