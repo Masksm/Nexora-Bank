@@ -61,3 +61,15 @@ Nexora's external verification features are intentionally configured for sandbox
 - **German bank directory**: the lookup uses the Bundesbank's public, non-binding bank-sort-code file. It is a reference lookup, not a payment-settlement feed. The UK sort-code route uses the public HSBC UK branch directory; broader UK lookup is available through a customer-provided IBAN and explicit directory consent.
 
 All provider keys belong in server-only environment variables. Never prefix them with `NEXT_PUBLIC_`, commit real keys, or return provider access tokens to the browser.
+
+## Android application (APK)
+
+Nexora keeps its existing installable PWA. A separate Capacitor Android shell is also configured so the same Nexora account experience can be installed as an Android application package without publishing it to Google Play.
+
+The Android shell loads the deployed Nexora HTTPS application because the banking experience depends on Next.js middleware, server actions and Supabase server-side authentication; a static export would break those features.
+
+To build an installable debug APK, open the repository's **Actions** tab and run **Build Nexora Android APK**, or push a change to the Android app configuration. Download the `nexora-bank-android-debug` artifact from the completed workflow run. Install `app-debug.apk` on an Android device after allowing installation from that download source.
+
+This debug APK is signed with Android's debug key and is suitable for direct testing/installation. A distributable production release should use a private release-signing key stored as GitHub Actions secrets. Do not commit signing keys or passwords.
+
+The APK is a native Android package with a Capacitor WebView shell; the banking screens and backend remain the existing Nexora web application. An internet connection is required for the live banking experience. The PWA remains available independently.
