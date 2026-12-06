@@ -83,6 +83,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/nexora-release.jks
         run: |
           echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nexora-release.jks"
           python3 - <<'PY'
@@ -101,20 +102,15 @@ jobs:
               }
           """
           if "signingConfigs {" not in source:
-              source, count = re.subn(r"(?m)^\\s*buildTypes\\s*\\{", signing + "\\n            buildTypes {", source, count=1)
+              source, count = re.subn(r"(?m)^\s*buildTypes\s*\{", signing + "\n            buildTypes {", source, count=1)
               if count != 1:
                   raise SystemExit("Could not locate Android buildTypes block for release signing")
-          pattern = r"(buildTypes\\s*\\{\\s*release\\s*\\{)"
-          source, count = re.subn(pattern, r"\\1\\n            signingConfig signingConfigs.release", source, count=1)
+          pattern = r"(buildTypes\s*\{\s*release\s*\{)"
+          source, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", source, count=1)
           if count != 1:
               raise SystemExit("Could not locate Android release build type")
           gradle.write_text(source)
           PY
-        env:
-          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/nexora-release.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - name: Build signed release APK
         if: steps.signing.outputs.available == 'true'
