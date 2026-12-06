@@ -57,15 +57,14 @@ export default async function StatementsPage({searchParams}:Props){
     }
   }
   const txIds=[...new Set(entries.map(e=>e.transaction_id))];
-  const transactions:Array<{id:string;reference:string;transaction_type:string;status:string;description:string|null;created_at:string}>=[];
+  const transactions:Array<{id:string;reference:string;transaction_type:string;status:string;description:string|null;created_at:string;metadata:{customer_hidden_account_ids?:string[];review_decision?:string}|null}>=[];
   for(let offset=0;offset<txIds.length&&!failed;offset+=300){
     const {data,error}=await supabase.from("ledger_transactions").select("id,reference,transaction_type,status,description,created_at,metadata").in("id",txIds.slice(offset,offset+300));
     if(error){failed=true;break;}transactions.push(...(data??[]));
   }
   const tx=new Map(transactions.map(t=>[t.id,t]));
   const accountNames=new Map((accounts??[]).map(a=>[a.id,a.nickname||a.account_name]));
-  const rows=entries.filter(e=>{const transaction=tx.get(e.transaction_id);const hidden = Array.isArray(transaction?.metadata?.customer_hidden_account_ids) && transaction.metadata.customer_hidden_account_ids.includes(e.account_id);
-    return !hidden && ["posted","rejected","declined"].includes(transaction?.status||"")&&!isNonCustomerActivity(transaction.transaction_type);}).map(e=>{const transaction=tx.get(e.transaction_id)!;const converted=convertAccountAmountToCurrentCurrency(Number(e.amount_minor),e.currency,e.created_at,currencyHistory??[]);return {...e,amount_minor:converted.amount_minor,currency:converted.currency,transaction};}).filter(e=>e.currency===currentCurrency).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  const rows=entries.filter(e=>{const transaction=tx.get(e.transaction_id);if(!transaction)return false;const hidden=Array.isArray(transaction.metadata?.customer_hidden_account_ids)&&transaction.metadata.customer_hidden_account_ids.includes(e.account_id);return !hidden&&["posted","rejected","declined"].includes(transaction.status)&&!isNonCustomerActivity(transaction.transaction_type);}).map(e=>{const transaction=tx.get(e.transaction_id)!;const converted=convertAccountAmountToCurrentCurrency(Number(e.amount_minor),e.currency,e.created_at,currencyHistory??[]);return {...e,amount_minor:converted.amount_minor,currency:converted.currency,transaction};}).filter(e=>e.currency===currentCurrency).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
   const {data:declinedExternal}=primary?await supabase.from("external_transfer_requests")
     .select("id,reference,status,beneficiary_name,amount_minor,currency,created_at,source_account_id,metadata")
     .eq("user_id",user.id).eq("source_account_id",primary.id).in("status",["rejected","declined"]):{data:[]};
