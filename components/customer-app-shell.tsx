@@ -68,6 +68,7 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
         href={item.href}
         onClick={() => setMenuOpen(false)}
         onMouseEnter={() => router.prefetch(item.href)}
+        onTouchStart={() => router.prefetch(item.href)}
         onFocus={() => router.prefetch(item.href)}
         className={`nexora-nav-link${active ? " is-active" : ""}${compact ? " is-compact" : ""}`}
         aria-current={active ? "page" : undefined}
@@ -124,7 +125,7 @@ export function CustomerAppShell({ children, locale }: { children: ReactNode; lo
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
             return (
-              <Link key={item.href} href={item.href} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
+              <Link key={item.href} href={item.href} onMouseEnter={() => router.prefetch(item.href)} onTouchStart={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
                 <span className="nexora-bottom-icon"><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>
                 <span>{item.label}</span>
               </Link>
