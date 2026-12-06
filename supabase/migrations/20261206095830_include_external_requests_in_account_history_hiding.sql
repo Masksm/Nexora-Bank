@@ -80,10 +80,9 @@ $function$
 CREATE OR REPLACE FUNCTION public.admin_hide_account_history(p_account_id uuid, p_confirm_account_number text, p_reason text DEFAULT NULL::text)
  RETURNS TABLE(hidden_transactions integer, balance_minor bigint)
  LANGUAGE sql
+ SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public', 'private'
-AS $function$
-  select * from private.admin_hide_account_history($1,$2,$3);
-$function$
+AS $function$ SELECT * FROM private.admin_hide_account_history($1,$2,$3); $function$
 ;
 revoke all on function private.admin_hide_account_history(uuid,text,text) from public,anon,authenticated;
 revoke all on function public.admin_hide_account_history(uuid,text,text) from public,anon;
