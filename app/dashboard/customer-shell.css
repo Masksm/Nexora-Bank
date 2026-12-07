@@ -437,3 +437,6 @@ html[data-theme="dark"] .receipt-outcome.is-declined,
 html[data-theme="dark"] .frozen-account-icon {
  background:#203128!important;color:#e4ece6!important;border-color:#3a5143!important;
 }
+
+/* Customer workspace pages use the full app-column width; only their inner content controls spacing. */
+.nexora-app .nexora-page-content > .workspace-shell{width:100%;max-width:none;margin-left:0;margin-right:0;padding-left:clamp(15px,3vw,32px);padding-right:clamp(15px,3vw,32px)}
