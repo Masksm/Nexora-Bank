@@ -19,7 +19,7 @@ const primary: NavItem[] = [
   { label: "Activity", href: "/dashboard/analytics", icon: Activity },
   { label: "Transfer", href: "/dashboard/transfers", icon: ArrowLeftRight },
   { label: "Cards", href: "/dashboard/cards", icon: CreditCard },
-  { label: "Me", href: "/dashboard/settings", icon: Settings2 },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings2 },
 ];
 
 const more: NavItem[] = [
