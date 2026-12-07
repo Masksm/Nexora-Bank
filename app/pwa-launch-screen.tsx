@@ -51,13 +51,11 @@ export default function PwaLaunchScreen() {
   return (
     <div id="nexora-pwa-launch-screen" className={leaving ? "is-leaving" : undefined} aria-hidden="true">
       <div className="nexora-pwa-launch-content">
-        <span className="nexora-pwa-launch-orbit" />
-        <div className="nexora-pwa-launch-brand">
-          <img src="/nexora-icon-512.png" alt="" width="88" height="88" />
-          <strong>NEXORA</strong>
-          <span className="nexora-pwa-launch-caption">BANKING, MADE CLEAR</span>
+        <div className="nexora-pwa-launch-brand" aria-label="Nexora Bank">
+          <svg className="nexora-pwa-launch-mark" viewBox="0 0 512 512" role="img" aria-hidden="true">
+            <path d="M132 366V146h54l140 145V146h54v220h-52L186 218v148z" fill="#35d3a1" />
+          </svg>
         </div>
-        <span className="nexora-pwa-launch-progress"><i /></span>
       </div>
     </div>
   );
