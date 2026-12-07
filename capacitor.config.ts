@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.nexorabank.app",
-  appName: "Nexora Bank",
+  appName: "Nexora",
   webDir: "out",
   plugins: {
     SplashScreen: {
